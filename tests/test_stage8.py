@@ -7,8 +7,10 @@ import pytest
 
 from sim import robbery
 from sim.agent import DOWN, IDLE, POLICE
-from sim.balance import (BANK, Roster, build_sweep, load_world_configs, play, run_matches,
-                         snapshot)
+from sim.ai_police import PoliceAI
+from sim.ai_thief import SEEN_POLICE, ThiefAI
+from sim.balance import (BANK, Roster, apply_changes, build_sweep, load_world_configs, play,
+                         run_matches, snapshot)
 from sim.balance_stats import Results, mean_ci, t95, wilson
 from sim.config import load_config
 from sim.inventory import LEGENDARY, Key
@@ -110,6 +112,97 @@ def test_play_matches_plain_world_run():
     rows = play(DEFAULT, 7, [200], cfgs)
     assert [{k: r[k] for k in snapshot(a)} for r, a in zip(rows, w.agents)] \
         == [snapshot(a) for a in w.agents]
+
+
+# --- banka/galeri ayarları ------------------------------------------------
+def _responders(cap, plans=()):
+    """Alarm sürerken sırayla düşünen polislerden kaçı banka ya da soyan hırsızla ilgilenir."""
+    cfg = load_config("ai_police")
+    cfg["alarm"]["max_responders"] = cap
+    w, ai = World(seed=1), PoliceAI(cfg)
+    robber = _at_bank(w)
+    cops = [a for a in w.agents if a.team == POLICE]
+    for c, plan in zip(cops, plans):
+        c.memory["plan"] = plan
+    for c in cops:
+        c.place_at(w.graph, robber.node)          # hepsi hırsızı görüyor
+        ai._sense(w, c)
+    for _ in range(3):
+        for c in cops:
+            c.memory["plan"] = ai.options(w, c)[0].key
+    return sum(c.memory["plan"] in (("alarm", BANK), ("chase", robber.id)) for c in cops)
+
+
+def test_alarm_cap_limits_runners_and_chasers_together():
+    assert _responders(None) == 5
+    assert [_responders(n) for n in (1, 2, 3)] == [1, 2, 3]
+    # sınırdan fazlası zaten yoldaysa fazlalık bırakır, hepsi birden vazgeçmez
+    assert _responders(2, [("chase", 0)] * 5) == 2
+
+
+def test_wounded_responder_is_not_replaced():
+    cfg = load_config("ai_police")
+    cfg["alarm"]["max_responders"] = 1
+    w, ai = World(seed=1), PoliceAI(cfg)
+    robber = _at_bank(w)
+    first, second = [a for a in w.agents if a.team == POLICE][:2]
+    second.memory["plan"] = ("alarm", BANK)
+    assert ai._full_alarms(w, first) == {BANK}
+    second.memory["plan"] = ("heal", None)                     # yaralandı, karakola dönüyor
+    assert ai._full_alarms(w, first) == {BANK} and ai._full_alarms(w, second) == set()
+    robbery.abort_activity(w, robber)
+    robber.inv.keys.append(Key(LEGENDARY))
+    w.venue_states[BANK].last_by.clear()
+    w.venue_states[BANK].last_robbed_at = -1e9
+    assert robbery.start_robbery(w, robber)                    # yeni soygun: yeni ekip
+    assert ai._full_alarms(w, first) == set()
+
+
+def test_legendary_threshold_only_affects_legendary_robbery():
+    def flees(threshold, legendary):
+        cfg = load_config("ai_thief")
+        cfg["abort"]["legendary_threshold"] = threshold
+        w, ai = World(seed=1), ThiefAI(cfg)
+        a = _at_bank(w)                           # Güvenli
+        a.activity.data["legendary"] = legendary
+        x = a.x + 75                              # menzil dışında, yaklaşan polis: tehlike 0,5
+        a.memory["seen"] = {99: (SEEN_POLICE, x, a.y, w.time)}
+        a.memory["prev_dist"] = {99: 90.0}
+        return ai._should_flee(w, a)
+    assert flees(None, True) and flees(0.7, False) and not flees(0.7, True)
+
+
+def _wants_legendary(police_at=None, level=1, **legendary):
+    cfg = load_config("ai_thief")
+    cfg["legendary"].update(legendary)
+    w, ai = World(seed=1), ThiefAI(cfg)
+    a = w.thieves()[0]
+    a.level = a.weapon_level = level
+    a.inv.keys.append(Key(LEGENDARY))
+    if police_at is not None:
+        a.memory["seen"] = {99: (SEEN_POLICE, a.x + police_at, a.y, w.time)}
+    return any(o.kind == "legendary" for o in ai.options(w, a))
+
+
+def test_thief_waits_until_no_police_is_near():
+    assert _wants_legendary(police_at=100)                     # kural kapalı: eskisi gibi
+    assert not _wants_legendary(police_at=100, clear_dist=150)
+    assert _wants_legendary(clear_dist=150)
+
+
+def test_thief_waits_until_strong_enough():
+    assert _wants_legendary(level=1)
+    assert not _wants_legendary(level=1, min_strength=1.0)     # 10 / 14
+    assert _wants_legendary(level=2, min_strength=1.0)         # 22 / 14
+
+
+def test_changes_apply_and_reject_typos():
+    cfgs = load_world_configs(False)
+    for name, sc in load_config("balance")["sweeps"].items():
+        for ch in sc.get("variants", {}).values():
+            apply_changes(copy.deepcopy(cfgs), ch.items())
+    with pytest.raises(ValueError):
+        apply_changes(cfgs, [("ai_police.alarm.max_responder", 2)])
 
 
 # --- istatistik -----------------------------------------------------------

@@ -57,6 +57,28 @@ def print_sweep(res: Results, sw: Sweep, times: list[int]) -> None:
                       f"± {money(inc.half) if inc.n > 1 else '—'}")
 
 
+def print_variants(res: Results, sw: Sweep, t: int) -> None:
+    """Ayar denemesi özeti: başarı oranları ve ilk satıra göre eşleştirilmiş farklar."""
+    base = sw.points[0][1].key
+    types = res.types(base, "thief")
+    print(f"\n== {sw.title}: özet, {minutes(t)} (farklar '{sw.points[0][0]}' satırına göre, ± %95) ==")
+    for label, r in sw.points:
+        cells = []
+        for kind, name in (("bank", "banka"), ("gallery", "galeri")):
+            wins, tries = (sum(res.total(r.key, t, "thief", x, f"{kind}_{m}") for x in types)
+                           for m in ("wins", "tries"))
+            q = wilson(wins, tries)
+            cells.append(f"{name} {wins}/{tries}"
+                         + (f" %{q[0] * 100:.0f} ({q[1] * 100:.0f}-{q[2] * 100:.0f})" if q else ""))
+        print(f"{label:26s} {cells[0]:28s} {cells[1]:30s} → {leader_text(res, r.key, t)}")
+        if r.key != base:
+            diffs = [f"{x} {e.mean / 1000:+.0f} ± {e.half / 1000:.0f} bin" for x in types
+                     for e in [res.roster_diff(r.key, base, t, "thief", x, "banked")]]
+            arrests = [f"{x} {e.mean:+.1f} ± {e.half:.1f}" for x in res.types(base, "police")
+                       for e in [res.roster_diff(r.key, base, t, "police", x, "arrests")]]
+            print(f"{'':26s} para: {', '.join(diffs)} | tutuklama: {', '.join(arrests)}")
+
+
 def write_csvs(out: Path, rows: list[dict], res: Results, sweeps: list[Sweep],
                times: list[int]) -> None:
     """utf-8-sig: Excel Türkçe karakterleri doğru açsın."""
@@ -92,7 +114,7 @@ def main(argv=None) -> None:
     bal = load_config("balance")
     ap = argparse.ArgumentParser(description="Paralel denge testi")
     ap.add_argument("--sweep", nargs="+", default=bal["default_sweeps"],
-                    help=f"taramalar: {', '.join(bal['sweeps'])} ya da hepsi")
+                    help=f"taramalar: {', '.join(bal['sweeps'])} ya da hepsi (kadro taramaları)")
     ap.add_argument("--runs", type=int, default=bal["runs"], help="kadro başına maç (seed) sayısı")
     ap.add_argument("--seconds", type=int, default=bal["seconds"], help="maç süresi (sim. sn)")
     ap.add_argument("--first-seed", type=int, default=bal["first_seed"])
@@ -105,7 +127,7 @@ def main(argv=None) -> None:
 
     events = bal["random_events"] and not args.no_events
     cfgs = load_world_configs(events)
-    names = list(bal["sweeps"]) if "hepsi" in args.sweep else args.sweep
+    names = [n for n, s in bal["sweeps"].items() if "variants" not in s] if "hepsi" in args.sweep else args.sweep
     try:
         sweeps = [build_sweep(n, bal, cfgs["personalities"]) for n in names]
     except ValueError as e:
@@ -124,6 +146,8 @@ def main(argv=None) -> None:
     res = Results(rows)
     for sw in sweeps:
         print_sweep(res, sw, times)
+        if "variants" in bal["sweeps"][sw.name]:
+            print_variants(res, sw, times[-1])
 
     out = args.out or ROOT / "reports" / datetime.now().strftime("%Y%m%d_%H%M%S")
     out.mkdir(parents=True, exist_ok=True)

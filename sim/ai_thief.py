@@ -112,6 +112,9 @@ class ThiefAI(Controller):
                 self._end_attack(world, a)
                 a.wait_for(0.1)
                 return
+        if (a.state == MOVING and plan and plan[0] == "legendary"
+                and not self._coast_clear(world, a, plan[1])):
+            m["next_think"] = 0.0               # yolda polis gördü: varmadan yeniden düşün
         if a.state == MOVING and now >= m.get("next_think", 0.0):
             self._think(world, a, replanning=True)
 
@@ -268,6 +271,26 @@ class ThiefAI(Controller):
                                                  - r["perception_mult_at_risk0"]) * pers.risk_tolerance
         return total * mult
 
+    def _strong_enough(self, world, a) -> bool:
+        """Banka/galeri için polise göre yeterince güçlü mü? (Polislerin leveli duyurulur.)"""
+        need = self.cfg["legendary"]["min_strength"]
+        if need is None:
+            return True
+        cb = world.combat
+        police = [cb.base_power(o) for o in world.agents if o.team == POLICE]
+        if not police:
+            return True
+        return cb.base_power(a) * a.hp / cb.max_hp >= need * sum(police) / len(police)
+
+    def _coast_clear(self, world, a, venue: str) -> bool:
+        """Hatırladığı polislerin hepsi hem kendisinden hem hedeften yeterince uzakta mı?"""
+        lim = self.cfg["legendary"]["clear_dist"]
+        if lim is None:
+            return True
+        n = world.graph.nodes[world.graph.venue_by_name[venue].node]
+        return all(math.hypot(x - a.x, y - a.y) > lim and math.hypot(x - n.x, y - n.y) > lim
+                   for kind, x, y, _ in a.memory.get("seen", {}).values() if kind == SEEN_POLICE)
+
     def _dist(self, world, a, node: int) -> float:
         if a.edge is not None:
             return (a.edge.geom_length - a.s) + world.dist.get(a.next_node, node)
@@ -328,9 +351,9 @@ class ThiefAI(Controller):
             venue_opt("rob", name, spec.rob_sec, value)
 
         # banka / galeri (legendary key varsa)
-        if inv.has_key(LEGENDARY):
+        if inv.has_key(LEGENDARY) and self._strong_enough(world, a):
             for name in rules.legendary_venues:
-                if name in world.alarms:
+                if name in world.alarms or not self._coast_clear(world, a, name):
                     continue
                 spec = rules.specs[name]
                 venue_opt("legendary", name, spec.rob_sec, self._greedy(a, spec.loot),
@@ -508,11 +531,15 @@ class ThiefAI(Controller):
             return False
         ab = self.cfg["abort"]
         progress = a.activity.progress if a.state == ACTING else 0.0
+        threshold = ab["threshold"]
+        if a.state == ACTING and a.activity.data.get("legendary") \
+                and ab["legendary_threshold"] is not None:
+            threshold = ab["legendary_threshold"]     # büyük ganimet için daha çok risk alır
         pers = a.personality
         # kaybedecek ganimeti yoksa (sadece hapis riski) daha az korkar
         stake = 1.0 if (a.inv.carried_value > 0 or a.inv.keys or a.state == ACTING)             else ab["empty_handed_factor"]
         return (danger * stake * (1 - pers.risk_tolerance)
-                - pers.patience * progress * ab["patience_hold"]) > ab["threshold"]
+                - pers.patience * progress * ab["patience_hold"]) > threshold
 
     def _flee(self, world, a):
         hostile = self._hostile_to_me(world, a)

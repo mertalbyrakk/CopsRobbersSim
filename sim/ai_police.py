@@ -153,6 +153,34 @@ class PoliceAI(Controller):
         return [o for o in world.agents if o.team == POLICE and o is not p
                 and o.visible and (o.memory.get("plan") or (None,))[:2] == (kind, target)]
 
+    def _full_alarms(self, world, p) -> set[str]:
+        """Ekibi dolan alarmlar: p bunlara ve soyan hırsıza gitmez. Ekip soygun başına
+        toplamdır: yaralanıp dönen polis ekipte sayılır, yerine yenisi gelmez."""
+        cap = self.cfg["alarm"]["max_responders"]
+        if cap is None:
+            return set()
+
+        def on_it(o, venue, robber):
+            kind, target = (o.memory.get("plan") or (None, None))[:2]
+            return ((kind, target) in (("alarm", venue), ("chase", robber))
+                    or (kind == "intercept" and target[0] == robber))
+
+        full = set()
+        for venue, robber in world.alarms.items():
+            job = (venue, robber, world.agent(robber).inv.legendary_tries[venue])
+            crew = []
+            for o in world.agents:
+                if o.team == POLICE:
+                    if o.visible and on_it(o, venue, robber):
+                        o.memory["alarm_job"] = job
+                    if o.memory.get("alarm_job") == job:
+                        crew.append(o)
+            # fazlalık varsa küçük id'liler kalır; hepsi birden vazgeçmesin
+            ahead = [o for o in crew if o.id < p.id] if p in crew else crew
+            if len(ahead) >= cap:
+                full.add(venue)
+        return full
+
     def options(self, world, p) -> list[PoliceOption]:
         c, pers = self.cfg, p.personality
         share = world.combat.cfg["arrest"]["police_share"]
@@ -165,13 +193,16 @@ class PoliceAI(Controller):
             k = g.venue_by_name["Karakol"].node
             out.append(PoliceOption("heal", None, k, hc["score"], "karakolda iyileş"))
 
+        full = self._full_alarms(world, p)
+        covered = {world.alarms[v] for v in full}      # başkalarının ilgilendiği soyguncular
+
         # kovalama
         ch = c["chase"]
         need = ch["backup_need_at_risk0"] + (ch["backup_need_at_risk1"]
                                               - ch["backup_need_at_risk0"]) * pers.risk_tolerance
         for tid, it in world.radio.items():
             thief = world.agent(tid)
-            if not thief.visible:
+            if not thief.visible or tid in covered:
                 continue
             node = self._chase_node(world, p, it)
             d = self._dist(world, p, node)
@@ -209,6 +240,8 @@ class PoliceAI(Controller):
         # alarm
         ac = c["alarm"]
         for venue in world.alarms:
+            if venue in full:
+                continue
             node = g.venue_by_name[venue].node
             d = self._dist(world, p, node)
             if math.isinf(d):

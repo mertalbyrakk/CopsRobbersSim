@@ -1,6 +1,6 @@
 # Devam notu (yeni sohbet için)
 
-Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/tasarim.md`'de, yol ağı `data/city_graph.json`'da. Önce bu dosyayı, sonra tasarım dokümanını oku. Ardından `git status` ve `.venv\Scripts\python -m pytest -q` ile mevcut durumu kontrol et; son durumda 116 test geçiyordu. Her aşamada ne yaptığını Türkçe ve kısaca açıkla, bir aşama bitince onayımı bekle.
+Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/tasarim.md`'de, yol ağı `data/city_graph.json`'da. Önce bu dosyayı, sonra tasarım dokümanını oku. Ardından `git status` ve `.venv\Scripts\python -m pytest -q` ile mevcut durumu kontrol et; son durumda 122 test geçiyordu. Her aşamada ne yaptığını Türkçe ve kısaca açıkla, bir aşama bitince onayımı bekle.
 
 ## Ortam
 - Windows, Python 3.15, pygame-ce 2.5.8 (kodda `import pygame`), venv: `.venv`, bağımlılıklar `requirements.txt`'de.
@@ -58,9 +58,31 @@ Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/t
 - Agresif sayısı arttıkça herkes daha az kazanıyor, polis daha çok tutukluyor.
 - ATM ve para nakil aracı eventleri yapılmadı; haritada ATM konumu ve rota verisi yok.
 
+## Banka/galeri denemeleri (varsayılan kadro, 30 dk)
+Neden soyulamıyordu: hırsız yakında polis varken başlıyor, level 1'ken (güç 10'a karşı 14) tek polise bile kaybediyor ve yaralanan polisin yerine hemen yenisi geliyor. Kaçma eşiği ve soygun süresi tek başına etkisiz.
+
+Eklenen ayarların hepsi **kapalı** (null), oyun değişmedi:
+- `ai_police.json` → `alarm.max_responders`: bir soyguna toplam en fazla kaç polis gider (en etkili ayar).
+- `ai_thief.json` → `legendary.clear_dist` ("bekle"): bu kadar yakında polis varken başlamaz.
+- `ai_thief.json` → `legendary.min_strength` ("güçlen"): kendi gücü / polis ortalaması bundan azsa başlamaz.
+- `ai_thief.json` → `abort.legendary_threshold`: büyük soygunda ayrı kaçma eşiği (etkisi görülmedi).
+
+Doğrulama (seed 101-200, galeri 30 sn, banka 70 sn; bekle = 150, güçlen = 1,0), başarılı/deneme:
+
+| Ayar | Banka | Galeri |
+|---|---|---|
+| şimdiki (galeri 40 sn) | 0/63 | 0/358 |
+| 1 polis | 6/21 (%29) | 6/384 (%2) |
+| 1 polis + bekle | 10/51 (%20) | 12/240 (%5) |
+| 1 polis + güçlen | 7/10 (%70) | 18/175 (%10) |
+| 1 polis + bekle + güçlen | 12/18 (%67) | 16/117 (%14) |
+| 2 polis + bekle + güçlen | 3/20 (%15) | 2/114 (%2) |
+
+Kişiliklerin sıralaması hiçbirinde değişmedi. Tekrar: `main_balance.py --sweep banka --first-seed 101`. Yeni deneme eklemek için `config/balance.json` → `variants`.
+
 ## Sıradaki: sayıları birlikte ayarlamak
 - Karar bekleyen: test süresi 30 dakikaya mı çıksın, fiyatlar/ganimet mi değişsin? (Ölçüm, 10 dakikada ekonominin neredeyse hiç devreye girmediğini gösteriyor.)
-- Karar bekleyen: banka/galeri nasıl mümkün hale gelsin (polis alarmı, soygun süresi ya da hırsızın kaçma eşiği)?
+- Karar bekleyen: aşağıdaki banka/galeri ayarlarından hangisi kalıcı olsun?
 - Agresif'in neden geride kaldığını incelemek.
 - Her değişiklikten sonra `main_balance.py` ile aynı seed'lerde karşılaştırmak; ardından evrim aşaması.
 

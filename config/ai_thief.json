@@ -46,11 +46,18 @@
     "perception_mult_at_risk1": 0.5
   },
 
+  "legendary": {
+    "_aciklama": "Banka/galeriye ne zaman girilir (null = kural yok). clear_dist: kendisine ya da hedefe bu kadar yakında polis gördüyse başlamaz, uygun anı bekler. min_strength: kendi gücü (canla orantılı) / polislerin ortalama gücü bundan azsa başlamaz, önce güçlenir",
+    "clear_dist": null,
+    "min_strength": null
+  },
+
   "abort": {
-    "_aciklama": "Yaklaşan (ya da close_dist içindeki) polis görülünce: tehlike = 1 - mesafe/police_dist. Kaç eğer tehlike*(1-risk) - patience*ilerleme*patience_hold > threshold",
+    "_aciklama": "Yaklaşan (ya da close_dist içindeki) polis görülünce: tehlike = 1 - mesafe/police_dist. Kaç eğer tehlike*(1-risk) - patience*ilerleme*patience_hold > threshold. legendary_threshold: banka/galeri soyarken kullanılan eşik (null = threshold)",
     "police_dist": 150,
     "close_dist": 50,
     "threshold": 0.35,
+    "legendary_threshold": null,
     "patience_hold": 0.5,
     "empty_handed_factor": 0.6
   },

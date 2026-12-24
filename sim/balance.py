@@ -15,33 +15,40 @@ import os
 import sys
 from dataclasses import dataclass
 
-from .agent import THIEF, Agent
+from .agent import POLICE, THIEF, Agent
+from .ai_police import PoliceAI
+from .ai_thief import ThiefAI
 from .config import load_config
 from .world import World
 
-WORLD_CONFIGS = ("sim", "rules", "venues", "personalities", "combat", "economy", "events")
+WORLD_CONFIGS = ("sim", "rules", "venues", "personalities", "combat", "economy", "events",
+                 "ai_thief", "ai_police")
 BANK, GALLERY = "Merkez bankası", "Sanat galerisi"
 
 
 @dataclass(frozen=True)
 class Roster:
-    """Kadro. Sıra personalities.json'daki tür sırasıdır: aynı kadro her zaman aynı maçı verir."""
+    """Kadro ve (varsa) denenen ayar değişiklikleri. Sıra personalities.json'daki tür
+    sırasıdır: aynı kadro her zaman aynı maçı verir."""
     thieves: tuple[tuple[str, int], ...]
     police: tuple[tuple[str, int], ...]
+    changes: tuple[tuple[str, object], ...] = ()     # ("ai_police.alarm.max_responders", 2)
 
     @staticmethod
-    def make(thieves: dict, police: dict, pers_cfg: dict) -> "Roster":
+    def make(thieves: dict, police: dict, pers_cfg: dict, changes: dict | None = None) -> "Roster":
         def canon(counts, types, what):
             unknown = set(counts) - set(types)
             if unknown:
                 raise ValueError(f"bilinmeyen {what} kişiliği: {', '.join(sorted(unknown))}")
             return tuple((t, int(counts[t])) for t in types if counts.get(t))
         return Roster(canon(thieves, pers_cfg["thief_types"], "hırsız"),
-                      canon(police, pers_cfg["police_types"], "polis"))
+                      canon(police, pers_cfg["police_types"], "polis"),
+                      tuple(sorted((changes or {}).items())))
 
     @property
     def key(self) -> str:
-        return f"{self.thief_label} | {self.police_label}"
+        return " | ".join([self.thief_label, self.police_label,
+                           *(f"{k}={v}" for k, v in self.changes)])
 
     @property
     def thief_label(self) -> str:
@@ -69,6 +76,10 @@ def build_sweep(name: str, bal_cfg: dict, pers_cfg: dict) -> Sweep:
     if "police_rosters" in sc:
         rosters = [Roster.make(d_thief, p, pers_cfg) for p in sc["police_rosters"]]
         return Sweep(name, sc["title"], tuple((r.police_label, r) for r in rosters), False)
+    if "variants" in sc:            # aynı kadro, farklı ayarlar
+        return Sweep(name, sc["title"],
+                     tuple((label, Roster.make(d_thief, d_police, pers_cfg, ch))
+                           for label, ch in sc["variants"].items()), False)
     points = []
     for n in sc["counts"]:
         left, rest = bal_cfg["thief_total"] - n, sc["rest"]
@@ -100,14 +111,29 @@ def snapshot(a: Agent) -> dict:
     return row
 
 
+def apply_changes(cfgs: dict, changes) -> None:
+    """'dosya.alan.alt_alan' yollarındaki değerleri değiştirir. Olmayan yol hatadır: yazım
+    yanlışı sessizce etkisiz bir deneye dönüşmesin."""
+    for path, value in changes:
+        *parents, last = path.split(".")
+        d = cfgs
+        for k in parents:
+            d = d.get(k) if isinstance(d, dict) else None
+        if not isinstance(d, dict) or last not in d:
+            raise ValueError(f"ayar bulunamadı: {path}")
+        d[last] = value
+
+
 def play(roster: Roster, seed: int, checkpoints: list[int], cfgs: dict) -> list[dict]:
     """Bir maç oynatır, her ölçüm anında karakter başına bir satır döner."""
     c = copy.deepcopy(cfgs)
+    apply_changes(c, roster.changes)
     c["personalities"]["thief_roster"] = dict(roster.thieves)
     c["personalities"]["police_roster"] = dict(roster.police)
     w = World(cfg=c["sim"], seed=seed, rules_cfg=c["rules"], venues_cfg=c["venues"],
               personalities_cfg=c["personalities"], combat_cfg=c["combat"],
-              economy_cfg=c["economy"], events_cfg=c["events"])
+              economy_cfg=c["economy"], events_cfg=c["events"],
+              controllers={THIEF: ThiefAI(c["ai_thief"]), POLICE: PoliceAI(c["ai_police"])})
     dt, rows = w.cfg["tick_dt"], []
     for t in sorted(checkpoints):
         while w.tick_count < round(t / dt):

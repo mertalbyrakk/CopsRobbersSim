@@ -10,7 +10,7 @@
   "_workers": "0 = otomatik: fiziksel çekirdek tahmini (mantıksal / 2) eksi 2, bilgisayar kullanılabilir kalsın",
   "workers": 0,
 
-  "_sweeps": "vary: sayısı değişen hırsız kişiliği, kalan yerler rest listesine eşit bölünür (artan ilk sıradakine). police_rosters: hırsız kadrosu varsayılan, polis kadrosu değişir. Varsayılan kadrolar personalities.json'dan gelir.",
+  "_sweeps": "variants: varsayılan kadroyla ayar denemesi, ilk satır karşılaştırma temelidir (değişiklik = config dosyası.alan yolu: değer). vary: sayısı değişen hırsız kişiliği, kalan yerler rest listesine eşit bölünür (artan ilk sıradakine). police_rosters: hırsız kadrosu varsayılan, polis kadrosu değişir. Varsayılan kadrolar personalities.json'dan gelir.",
   "thief_total": 8,
   "sweeps": {
     "agresif": { "title": "Agresif sayısı", "vary": "Agresif", "counts": [1, 2, 3, 4, 5, 6], "rest": ["Güvenli", "Pusucu"] },
@@ -20,7 +20,15 @@
       { "Kovalayan": 2, "Çıkış tutan": 2, "Devriye": 1 },
       { "Kovalayan": 3, "Çıkış tutan": 2 },
       { "Kovalayan": 5 }
-    ] }
+    ] },
+    "banka": { "title": "Banka/galeri ayarı (galeri 30 sn)", "variants": {
+      "şimdiki": {},
+      "1 polis": {"ai_police.alarm.max_responders": 1, "venues.venues.Sanat galerisi.rob_sec": 30},
+      "1 polis + bekle": {"ai_police.alarm.max_responders": 1, "venues.venues.Sanat galerisi.rob_sec": 30, "ai_thief.legendary.clear_dist": 150},
+      "1 polis + güçlen": {"ai_police.alarm.max_responders": 1, "venues.venues.Sanat galerisi.rob_sec": 30, "ai_thief.legendary.min_strength": 1.0},
+      "1 polis + bekle + güçlen": {"ai_police.alarm.max_responders": 1, "venues.venues.Sanat galerisi.rob_sec": 30, "ai_thief.legendary.clear_dist": 150, "ai_thief.legendary.min_strength": 1.0},
+      "2 polis + bekle + güçlen": {"ai_police.alarm.max_responders": 2, "venues.venues.Sanat galerisi.rob_sec": 30, "ai_thief.legendary.clear_dist": 150, "ai_thief.legendary.min_strength": 1.0}
+    } }
   },
   "default_sweeps": ["agresif", "polis"]
 }
