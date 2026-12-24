@@ -83,6 +83,15 @@ def test_bad_config_is_rejected():
         Evolution(c, FIXED)
 
 
+def test_watch_roster_argument():
+    from main_watch import parse_roster
+    types = CFGS["personalities"]["thief_types"]
+    assert parse_roster(["Evrimleşmiş=4", "Pusucu=2"], types) == {"Evrimleşmiş": 4, "Pusucu": 2}
+    for bad in ("Yok=2", "Pusucu", "Pusucu=0", "Pusucu=x"):
+        with pytest.raises(ValueError):
+            parse_roster([bad], types)
+
+
 def test_command_line_saves_history(tmp_path, capsys):
     import main_evolve
     main_evolve.main(["--generations", "2", "--matches", "2", "--final-matches", "2", "--seconds", "30",

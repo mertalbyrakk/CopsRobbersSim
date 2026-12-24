@@ -5,6 +5,7 @@ oranında), altında karakter kartları; sağda sabit genişlikte yan panel: se�
 sıralama, polisler, rekorlar, eventler, olay günlüğü. F11 tam ekran.
 
 Çalıştırma:  .venv\Scripts\python main_watch.py [--seed N] [--warmup SN]
+Başka kadroyla:  ... main_watch.py --thieves Evrimleşmiş=4 Güvenli=2 Pusucu=2
 """
 from __future__ import annotations
 
@@ -240,6 +241,19 @@ def make_dpi_aware() -> None:
             pass
 
 
+def parse_roster(items: list[str], types) -> dict[str, int]:
+    """["Güvenli=3", "Pusucu=2"] -> {"Güvenli": 3, "Pusucu": 2}"""
+    out = {}
+    for item in items:
+        name, _, n = item.partition("=")
+        if name not in types:
+            raise ValueError(f"'{name}' kişiliği yok; olanlar: {', '.join(types)}")
+        if not n.isdigit() or int(n) < 1:
+            raise ValueError(f"'{item}' anlaşılmadı; örnek: {name}=3")
+        out[name] = int(n)
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=None)
@@ -247,10 +261,18 @@ def main(argv=None) -> int:
     ap.add_argument("--graph", action="store_true", help="Graf katmanı açık başlasın")
     ap.add_argument("--warmup", type=float, default=0.0, help="Açılmadan önce bu kadar simülasyon saniyesi koş")
     ap.add_argument("--select", help="Bu isimdeki karakter seçili başlasın (ör. Pusucu-1)")
+    ap.add_argument("--thieves", nargs="+", metavar="KİŞİLİK=SAYI",
+                    help="Hırsız kadrosu (varsayılan: personalities.json -> thief_roster)")
     args = ap.parse_args(argv)
+    pers = load_config("personalities")
+    if args.thieves:
+        try:
+            pers["thief_roster"] = parse_roster(args.thieves, pers["thief_types"])
+        except ValueError as e:
+            ap.error(str(e))
 
     rcfg = load_config("render")
-    world = World(seed=args.seed)
+    world = World(seed=args.seed, personalities_cfg=pers)
     if args.warmup:
         world.run(args.warmup)
 

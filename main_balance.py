@@ -155,7 +155,8 @@ def main(argv=None) -> None:
     (out / "ayarlar.json").write_text(json.dumps({"kosu": info, "ayarlar": cfgs},
                                                  ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "rapor.html").write_text(
-        render(res, sweeps, times, list(cfgs["personalities"]["thief_types"]), info),
+        render(res, sweeps, times, [t for t in cfgs["personalities"]["thief_types"]        # sadece bu koşuda oynayanlar
+                                     if any(t in dict(r.thieves) for sw in sweeps for _, r in sw.points)], info),
         encoding="utf-8")
     print(f"\n{took:.0f} sn sürdü. Rapor: {out / 'rapor.html'}")
 

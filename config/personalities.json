@@ -1,10 +1,11 @@
 {
-  "_aciklama": "Kişilik değerleri 0-1 (taslak). Yeni/karma kişilik eklemek için thief_types'a bir satır ekleyip roster'da sayısını vermek yeter. Evrim aşamasında bu değerleri evrim ayarlayacak.",
+  "_aciklama": "Kişilik değerleri 0-1 (taslak). Yeni/karma kişilik eklemek için thief_types'a bir satır ekleyip roster'da sayısını vermek yeter. Evrimleşmiş: main_evolve.py'nin bulduğu hırsız (evolve.json ayarları, seed 1); son dört değeri (davranış) diğerlerinde ortak ayardan (ai_thief.json) gelir. Varsayılan kadroda yok.",
 
   "thief_types": {
     "Güvenli": { "risk_tolerance": 0.2, "aggression": 0.1, "patience": 0.5, "greed": 0.3 },
     "Agresif": { "risk_tolerance": 0.8, "aggression": 0.9, "patience": 0.2, "greed": 0.8 },
-    "Pusucu":  { "risk_tolerance": 0.5, "aggression": 0.6, "patience": 0.9, "greed": 0.5 }
+    "Pusucu":  { "risk_tolerance": 0.5, "aggression": 0.6, "patience": 0.9, "greed": 0.5 },
+    "Evrimleşmiş": { "risk_tolerance": 0.938, "aggression": 0.462, "patience": 0.245, "greed": 0.806, "commitment": 0.367, "flee_threshold": 0.103, "min_win": 0.385, "fear_floor": 0.975 }
   },
   "thief_roster": { "Güvenli": 3, "Agresif": 3, "Pusucu": 2 },
 
