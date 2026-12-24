@@ -13,10 +13,11 @@
   },
 
   "value": {
-    "_aciklama": "Taşınan para güvendeki para kadar değerli değildir: worth(C) = C / (1 + k*(1-risk)^risk_exp*C/C_ref)",
+    "_aciklama": "Taşınan para güvendeki para kadar değerli değildir: worth(C) = C / (1 + k*korku*C/C_ref), korku = max(fear_floor, (1-risk)^risk_exp). fear_floor: en cesur hırsız bile dolu cebi en az bu kadar riskli görür (0 = taban yok)",
     "carried_ref": 40000,
     "carried_discount": 1.5,
     "risk_exp": 2.0,
+    "fear_floor": 0.0,
     "reentry_extra_sec": 8,
     "greed_ref": 10000,
     "greed_size_exp": 0.6,

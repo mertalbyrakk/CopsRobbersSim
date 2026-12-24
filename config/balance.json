@@ -28,6 +28,16 @@
       "bekle yok": {"ai_thief.legendary.clear_dist": null},
       "güçlen yok": {"ai_thief.legendary.min_strength": null},
       "galeri 20 sn": {"venues.venues.Sanat galerisi.rob_sec": 20}
+    } },
+    "agresif_ayar": { "title": "Agresif ayarı", "variants": {
+      "şimdiki": {},
+      "korku tabanı 0,1": {"ai_thief.value.fear_floor": 0.1},
+      "korku tabanı 0,2": {"ai_thief.value.fear_floor": 0.2},
+      "korku tabanı 0,4": {"ai_thief.value.fear_floor": 0.4},
+      "korku tabanı 0,64": {"ai_thief.value.fear_floor": 0.64},
+      "risk toleransı 0,6": {"personalities.thief_types.Agresif.risk_tolerance": 0.6},
+      "en az %55 kazanma": {"ai_thief.attack.min_win": 0.55},
+      "saldırı mesafesi 200": {"ai_thief.attack.max_target_dist": 200}
     } }
   },
   "default_sweeps": ["agresif", "polis"]

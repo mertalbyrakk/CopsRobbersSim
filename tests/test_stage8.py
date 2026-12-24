@@ -196,6 +196,17 @@ def test_thief_waits_until_strong_enough():
     assert _wants_legendary(level=2, min_strength=1.0)         # 22 / 14
 
 
+def test_fear_floor_only_changes_the_brave():
+    def worth(floor):
+        cfg = load_config("ai_thief")
+        cfg["value"]["fear_floor"] = floor
+        w, ai = World(seed=1), ThiefAI(cfg)
+        return {a.personality.type_name: ai._worth(a, 40000) for a in w.thieves()}
+    before, after = worth(0.0), worth(0.2)
+    assert after["Agresif"] < before["Agresif"]                # korkusu 0,04: tabana çıkar
+    assert after["Güvenli"] == before["Güvenli"] and after["Pusucu"] == before["Pusucu"]
+
+
 def test_changes_apply_and_reject_typos():
     cfgs = load_world_configs(False)
     for name, sc in load_config("balance")["sweeps"].items():

@@ -1,6 +1,6 @@
 # Devam notu (yeni sohbet için)
 
-Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/tasarim.md`'de, yol ağı `data/city_graph.json`'da. Önce bu dosyayı, sonra tasarım dokümanını oku. Ardından `git status` ve `.venv\Scripts\python -m pytest -q` ile mevcut durumu kontrol et; son durumda 122 test geçiyordu. Her aşamada ne yaptığını Türkçe ve kısaca açıkla, bir aşama bitince onayımı bekle.
+Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/tasarim.md`'de, yol ağı `data/city_graph.json`'da. Önce bu dosyayı, sonra tasarım dokümanını oku. Ardından `git status` ve `.venv\Scripts\python -m pytest -q` ile mevcut durumu kontrol et; son durumda 123 test geçiyordu. Her aşamada ne yaptığını Türkçe ve kısaca açıkla, bir aşama bitince onayımı bekle.
 
 ## Ortam
 - Windows, Python 3.15, pygame-ce 2.5.8 (kodda `import pygame`), venv: `.venv`, bağımlılıklar `requirements.txt`'de.
@@ -81,10 +81,24 @@ Doğrulama (seed 101-200, galeri 30 sn, banka 70 sn; bekle = 150, güçlen = 1,0
 
 Kişiliklerin sıralaması hiçbirinde değişmedi. Tekrar: `main_balance.py --sweep banka --first-seed 101`. Yeni deneme eklemek için `config/balance.json` → `variants`.
 
+## Agresif incelemesi (banka ayarından sonra, varsayılan kadro, 30 dk)
+Neden geride: saldırı kârlı (56 maçta 1.539 öldürme, 211 ölüm) ve en çok ganimeti o topluyor (kişi başına 364 bin $), ama 263 bin $'ını ölüm ve tutuklanmayla kaybediyor. Maç başına 2,7 satış yapıyor, Güvenli 9. Risk toleransı 0,8 olunca cepteki parayı güvendeki kadar değerli sayıyor.
+
+Yeni ayar `ai_thief.json` → `value.fear_floor` **kapalı** (0,0). Doğrulama (seed 101-200), kişi başına güvene alınan (bin $):
+
+| Taban | Güvenli | Agresif | Pusucu |
+|---|---|---|---|
+| 0 (şimdiki) | 182 ± 8 | 104 ± 11 | 175 ± 21 |
+| 0,15 | 174 ± 10 | 174 ± 14 | 137 ± 18 |
+| 0,2 | 172 ± 9 | 188 ± 13 | 140 ± 16 |
+| 0,25 | 172 ± 8 | 183 ± 12 | 135 ± 16 |
+
+Taban 0,2 ile 1-6 Agresif taraması (seed 201-260): tek başınayken Agresif açık ara kazanıyor (301'e 210), 2-6 kişiyken Güvenli ile başa baş. Pusucu geriye düşüyor. Daha az saldırtmak (kazanma eşiği %55, saldırı mesafesi 200) Agresif'e yaramadı.
+
 ## Sıradaki: sayıları birlikte ayarlamak
 - Karar bekleyen: test süresi 30 dakikaya mı çıksın, fiyatlar/ganimet mi değişsin? (Ölçüm, 10 dakikada ekonominin neredeyse hiç devreye girmediğini gösteriyor.)
 - Galeri başarısı hâlâ düşük (%14): karakolun dibinde, iyileşmeye dönen polisler de ateş ediyor.
-- Agresif'in neden geride kaldığını incelemek.
+- Karar bekleyen: `fear_floor` 0,2 kalıcı olsun mu? Olursa sıradaki sorun Pusucu.
 - Her değişiklikten sonra `main_balance.py` ile aynı seed'lerde karşılaştırmak; ardından evrim aşaması.
 
 ## Çalıştırma

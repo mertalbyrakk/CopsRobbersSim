@@ -5,7 +5,7 @@ Hırsız birkaç saniyede bir bütün seçeneklerine puan verir, en yüksek puan
 Değer modeli
 ------------
 - Taşınan para güvendeki para kadar değerli değildir ve çoğaldıkça değeri azalır:
-      worth(C) = C / (1 + k * (1 - risk)^risk_exp * C / C_ref)
+      worth(C) = C / (1 + k * max(fear_floor, (1 - risk)^risk_exp) * C / C_ref)
   Risk toleransı düşük hırsız için dolu cep daha "ağırdır", erken satar/çıkar.
 - Her seçeneğin süresi T (yol + bekleme + iş) ve bu sürede taşınanı kaybetme ihtimali
       p = 1 - exp(-h * T)
@@ -223,7 +223,7 @@ class ThiefAI(Controller):
     def _worth(self, a, c: float) -> float:
         v = self.cfg["value"]
         r = a.personality.risk_tolerance
-        fear = (1.0 - r) ** v["risk_exp"]
+        fear = max(v["fear_floor"], (1.0 - r) ** v["risk_exp"])
         return c / (1.0 + v["carried_discount"] * fear * c / v["carried_ref"])
 
     def _greedy(self, a, g: float) -> float:
