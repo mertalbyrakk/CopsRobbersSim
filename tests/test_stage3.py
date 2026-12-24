@@ -181,6 +181,8 @@ def test_legendary_key_holder_targets_bank_or_gallery(setup):
     a.personality = pers("Agresif")
     put(w, a, w.graph.venue_by_name["Satış 3"].node)
     a.inv.keys.append(Key(LEGENDARY))
+    assert best(ai, w, a).kind != "legendary"          # level 1: polisten zayıf, önce güçlenir
+    a.level = a.weapon_level = 2
     assert best(ai, w, a).kind == "legendary"
 
 

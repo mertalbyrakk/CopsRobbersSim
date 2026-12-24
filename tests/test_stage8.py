@@ -174,7 +174,7 @@ def test_legendary_threshold_only_affects_legendary_robbery():
 
 def _wants_legendary(police_at=None, level=1, **legendary):
     cfg = load_config("ai_thief")
-    cfg["legendary"].update(legendary)
+    cfg["legendary"].update({"clear_dist": None, "min_strength": None, **legendary})
     w, ai = World(seed=1), ThiefAI(cfg)
     a = w.thieves()[0]
     a.level = a.weapon_level = level

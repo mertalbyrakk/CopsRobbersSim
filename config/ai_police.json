@@ -34,7 +34,7 @@
     "_aciklama": "max_responders: bir banka/galeri soygununa TOPLAM en fazla kaç polis gider (alarma koşan + o hırsızı kovalayan ya da önünü kesen). Yaralanıp dönenin yerine yenisi gelmez. null = sınırsız. Soygun bitince ya da yarıda kalınca sınır kalkar",
     "pref_floor": 0.5,
     "overhead_sec": 5.0,
-    "max_responders": null
+    "max_responders": 1
   },
 
   "intercept": {

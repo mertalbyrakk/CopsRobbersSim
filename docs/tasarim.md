@@ -78,7 +78,7 @@ Uzun süren soygun daha çok ganimet verir; otel en uzun ve en kazançlı küç�
 | Kafe | Sol | 8 | 2.000 | %10 | 10 | 4.000 | %5 |
 | Burger King | Sağ | 8 | 2.000 | %10 | 10 | 4.000 | %5 |
 | Merkez bankası | Sağ | 70 | 120.000 | — | — | — | — |
-| Sanat galerisi | Orta | 40 | 60.000 | — | — | — | — |
+| Sanat galerisi | Orta | 30 | 60.000 | — | — | — | — |
 
 - Küçük mekanların ganimeti eşyadır; satış noktasında paraya çevrilir.
 - Kasa, o mekana ait rare key ile açılır ve soygundan sonra ayrıca soyulur. Kombo sayacında ayrı bir soygun sayılmaz.
@@ -95,7 +95,9 @@ Rare key her zaman başka bir mekana aittir, bu yüzden anahtarı bulan hırsız
 **Banka ve galeri kuralları**
 
 - Soygun başladığı anda bütün harita (bütün hırsızlar ve polisler) haberdar olur.
-- Galeri bankadan hızlı soyulur (40 sn / 70 sn) ama ganimeti daha azdır (60.000 $ / 120.000 $).
+- Alarmı herkes duyar ama bir soyguna toplam **en fazla 1 polis** gider; yaralanıp dönerse yerine yenisi gelmez. Diğer polisler şehirde kalır.
+- Hırsız uygun anı bekler: 150 birim içinde polis gördüyse ya da gücü (canıyla orantılı) polislerin ortalama gücünün altındaysa soyguna başlamaz.
+- Galeri bankadan hızlı soyulur (30 sn / 70 sn) ama ganimeti daha azdır (60.000 $ / 120.000 $).
 - Galeri, orta adada karakolun tam karşısındadır: kısa sürer ama polis zaten kapıdadır. Banka sağ adanın kuzeyinde, üst köprüye yakındır.
 
 **Anahtarı kaybetmek**

@@ -21,13 +21,13 @@
       { "Kovalayan": 3, "Çıkış tutan": 2 },
       { "Kovalayan": 5 }
     ] },
-    "banka": { "title": "Banka/galeri ayarı (galeri 30 sn)", "variants": {
+    "banka": { "title": "Banka/galeri ayarı", "variants": {
       "şimdiki": {},
-      "1 polis": {"ai_police.alarm.max_responders": 1, "venues.venues.Sanat galerisi.rob_sec": 30},
-      "1 polis + bekle": {"ai_police.alarm.max_responders": 1, "venues.venues.Sanat galerisi.rob_sec": 30, "ai_thief.legendary.clear_dist": 150},
-      "1 polis + güçlen": {"ai_police.alarm.max_responders": 1, "venues.venues.Sanat galerisi.rob_sec": 30, "ai_thief.legendary.min_strength": 1.0},
-      "1 polis + bekle + güçlen": {"ai_police.alarm.max_responders": 1, "venues.venues.Sanat galerisi.rob_sec": 30, "ai_thief.legendary.clear_dist": 150, "ai_thief.legendary.min_strength": 1.0},
-      "2 polis + bekle + güçlen": {"ai_police.alarm.max_responders": 2, "venues.venues.Sanat galerisi.rob_sec": 30, "ai_thief.legendary.clear_dist": 150, "ai_thief.legendary.min_strength": 1.0}
+      "eski hali": {"ai_police.alarm.max_responders": null, "ai_thief.legendary.clear_dist": null, "ai_thief.legendary.min_strength": null, "venues.venues.Sanat galerisi.rob_sec": 40},
+      "2 polis": {"ai_police.alarm.max_responders": 2},
+      "bekle yok": {"ai_thief.legendary.clear_dist": null},
+      "güçlen yok": {"ai_thief.legendary.min_strength": null},
+      "galeri 20 sn": {"venues.venues.Sanat galerisi.rob_sec": 20}
     } }
   },
   "default_sweeps": ["agresif", "polis"]

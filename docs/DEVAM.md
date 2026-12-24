@@ -47,9 +47,10 @@ Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/t
 - Polis yenilirse 10 sn karakolda kalır.
 - Karakterler karşı tarafın gücünü ve canını görebilir, ganimeti göremez.
 - Öldüren hırsız "hırsız olarak bilinir" hale gelir.
+- Banka/galeri soygununa toplam en fazla 1 polis gider; hırsız yakında polis yokken ve yeterince güçlüyken başlar.
 - Test ekipmanı (`sim.json` → `test_equipment.random`) kapalı.
 
-## Denge bulguları (ilk koşu: 8 kadro x 100 maç x 30 dk, seed 1-100)
+## Denge bulguları (banka/galeri ayarından önceki ilk koşu: 8 kadro x 100 maç x 30 dk, seed 1-100)
 - **Banka/galeri fiilen imkansız:** Bankada 398 denemede 0, galeride 2.809 denemede 1 başarı. 28 maçlık ayrı bir incelemede 121 denemenin 112'si "polis göründü" diye, 9'u saldırı yüzünden bırakıldı; ortanca dayanma galeride 5 sn (gereken 40), bankada 7 sn (gereken 70).
 - **Agresif her kadroda ve her sürede son.** 1-6 Agresif taramasında da değişmiyor. Varsayılan kadroda 30. dakikada Güvenli'den 74.000 $ (± 13.000) geride; en çok ölen ve tutuklanan o.
 - **Güvenli ile Pusucu 30. dakikada çoğu kadroda ayırt edilemiyor.** Taş-kağıt-makas ilişkisi yok.
@@ -61,7 +62,7 @@ Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/t
 ## Banka/galeri denemeleri (varsayılan kadro, 30 dk)
 Neden soyulamıyordu: hırsız yakında polis varken başlıyor, level 1'ken (güç 10'a karşı 14) tek polise bile kaybediyor ve yaralanan polisin yerine hemen yenisi geliyor. Kaçma eşiği ve soygun süresi tek başına etkisiz.
 
-Eklenen ayarların hepsi **kapalı** (null), oyun değişmedi:
+**Kalıcı olan: 1 polis + bekle + güçlen, galeri 30 sn** (Mert onayladı). Ayarlar (null = kural yok):
 - `ai_police.json` → `alarm.max_responders`: bir soyguna toplam en fazla kaç polis gider (en etkili ayar).
 - `ai_thief.json` → `legendary.clear_dist` ("bekle"): bu kadar yakında polis varken başlamaz.
 - `ai_thief.json` → `legendary.min_strength` ("güçlen"): kendi gücü / polis ortalaması bundan azsa başlamaz.
@@ -71,18 +72,18 @@ Doğrulama (seed 101-200, galeri 30 sn, banka 70 sn; bekle = 150, güçlen = 1,0
 
 | Ayar | Banka | Galeri |
 |---|---|---|
-| şimdiki (galeri 40 sn) | 0/63 | 0/358 |
+| eski hali (galeri 40 sn) | 0/63 | 0/358 |
 | 1 polis | 6/21 (%29) | 6/384 (%2) |
 | 1 polis + bekle | 10/51 (%20) | 12/240 (%5) |
 | 1 polis + güçlen | 7/10 (%70) | 18/175 (%10) |
-| 1 polis + bekle + güçlen | 12/18 (%67) | 16/117 (%14) |
+| **1 polis + bekle + güçlen (şimdiki)** | 12/18 (%67) | 16/117 (%14) |
 | 2 polis + bekle + güçlen | 3/20 (%15) | 2/114 (%2) |
 
 Kişiliklerin sıralaması hiçbirinde değişmedi. Tekrar: `main_balance.py --sweep banka --first-seed 101`. Yeni deneme eklemek için `config/balance.json` → `variants`.
 
 ## Sıradaki: sayıları birlikte ayarlamak
 - Karar bekleyen: test süresi 30 dakikaya mı çıksın, fiyatlar/ganimet mi değişsin? (Ölçüm, 10 dakikada ekonominin neredeyse hiç devreye girmediğini gösteriyor.)
-- Karar bekleyen: aşağıdaki banka/galeri ayarlarından hangisi kalıcı olsun?
+- Galeri başarısı hâlâ düşük (%14): karakolun dibinde, iyileşmeye dönen polisler de ateş ediyor.
 - Agresif'in neden geride kaldığını incelemek.
 - Her değişiklikten sonra `main_balance.py` ile aynı seed'lerde karşılaştırmak; ardından evrim aşaması.
 
