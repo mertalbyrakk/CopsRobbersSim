@@ -1,0 +1,33 @@
+{
+  "_aciklama": "Hırsız evrimi (main_evolve.py). Her nesilde bireyler karışık kadrolarla maçlara girer; puan = güvene alınan para - o maçtaki hırsızların ortalaması. En iyiler aynen kalır, diğerleri onların karışımı ve küçük değişiklikleriyle yenilenir. Polisler sabittir.",
+
+  "population": 40,
+  "generations": 20,
+  "matches_per_generation": 140,
+  "seconds": 1800,
+  "seed": 1,
+
+  "_field": "bir maçtaki 8 hırsızdan kaçı eldeki kişiliklerden (Güvenli/Agresif/Pusucu) rastgele seçilir: evrim sadece kendi benzerlerini yenmeyi öğrenmesin",
+  "handmade_per_match": 2,
+
+  "elites": 8,
+  "immigrants": 4,
+  "tournament": 3,
+  "mutation_rate": 0.35,
+  "mutation_sigma": [0.18, 0.07],
+  "_mutation_sigma": "gen aralığına oranla; ilk nesilden son nesle doğru azalır",
+  "old_score_weight": 0.5,
+  "final_matches": 300,
+
+  "genes": {
+    "_aciklama": "öğrenilen değerler ve sınırları: 4 kişilik + 4 davranış",
+    "risk_tolerance": [0.0, 1.0],
+    "aggression": [0.0, 1.0],
+    "patience": [0.0, 1.0],
+    "greed": [0.0, 1.0],
+    "commitment": [0.0, 2.0],
+    "flee_threshold": [0.05, 0.95],
+    "min_win": [0.1, 0.9],
+    "fear_floor": [0.0, 1.0]
+  }
+}
