@@ -30,6 +30,8 @@ class Inventory:
     aborted: int = 0
     vaults: int = 0
     legendary_robberies: int = 0
+    legendary_tries: dict = field(default_factory=dict)  # banka/galeri adı -> başlanan soygun
+    legendary_wins: dict = field(default_factory=dict)   # banka/galeri adı -> biten soygun
     sales: int = 0
     sold_value: float = 0.0
     keys_found: int = 0

@@ -113,13 +113,19 @@ class Combat:
                 i = parent[i]
             return i
 
+        # Her tick'te bütün çiftlere bakılır; ucuz elemeler (menzil dışı) önce yapılır
+        reach = [self.range(a) for a in fighters]
+        max_reach = max(reach, default=0.0)
         for i, a in enumerate(fighters):
-            ra = self.range(a)
-            for b in fighters[i + 1:]:
+            ra, ax, ay = reach[i], a.x, a.y
+            for j in range(i + 1, len(fighters)):
+                b = fighters[j]
+                if abs(ax - b.x) > max_reach or abs(ay - b.y) > max_reach:
+                    continue
                 if not self.hostile(world, a, b):
                     continue
-                d = math.hypot(a.x - b.x, a.y - b.y)
-                rb = self.range(b)
+                d = math.hypot(ax - b.x, ay - b.y)
+                rb = reach[j]
                 a_sees_b = not b.concealed or d <= self.conceal     # gizliyi göremezsin
                 b_sees_a = not a.concealed or d <= self.conceal
                 # pusudaki ateşi kendisi seçer: sadece saldırı ilan ettiği hedefe ateş eder

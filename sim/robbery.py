@@ -88,6 +88,7 @@ def start_robbery(world: "World", agent: "Agent") -> bool:
         agent.inv.keys.remove(key)
         act.data["legendary"] = True
         world.alarms[v.name] = agent.id
+        agent.inv.legendary_tries[v.name] = agent.inv.legendary_tries.get(v.name, 0) + 1
         world.log("alarm", f"ALARM: {agent.name} {v.name} soygununa başladı!", agent, v.name,
                   broadcast=True)
     else:
@@ -149,6 +150,7 @@ def _finish_robbery(world, agent, act: Activity) -> None:
         world.alarms.pop(act.venue, None)
         _pay(world, agent, "legendary", loot)
         inv.legendary_robberies += 1
+        inv.legendary_wins[act.venue] = inv.legendary_wins.get(act.venue, 0) + 1
         world.records.setdefault("first_legendary", (agent.name, act.venue, world.time))
         if rules.cfg["combo_counts"]["legendary"]:
             inv.combo += 1

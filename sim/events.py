@@ -5,6 +5,8 @@
 - legendary_drop: haritada rastgele bir kavşağa legendary key düşer, ilk ulaşan hırsız alır.
 
 Rastgele zamanlama kendi RNG'siyle üretilir; aynı seed her maçta aynı event takvimini verir.
+Takvim maçın gidişatına bağlı değildir: her rastgele event ayrıntısını (hangi polis, hangi
+kavşak) kendi alt RNG'sinden çeker. Böylece farklı kadrolar aynı eventlerle karşılaşır.
 """
 from __future__ import annotations
 
@@ -36,7 +38,9 @@ class Events:
     def __init__(self, world: "World", cfg: dict):
         self.world = world
         self.cfg = cfg
-        self.rng = random.Random(world.seed * 104729 + 17)   # ayrı RNG: maçın geri kalanını bozmaz
+        # ayrı RNG'ler: maçın geri kalanını bozmaz; elle tetikleme de takvimi kaydırmaz
+        self.rng = random.Random(world.seed * 104729 + 17)          # sadece takvim
+        self.manual_rng = random.Random(world.seed * 104729 + 18)
         self.ground_keys: list[GroundKey] = []
         self.timers: list[tuple[float, str, object]] = []   # (bitiş zamanı, tür, veri)
         self.history: list[tuple[float, str, str]] = []     # (zaman, tür, kaynak: elle/rastgele)
@@ -56,14 +60,14 @@ class Events:
         return max(left) if left else 0.0
 
     # --- tetikleme --------------------------------------------------------
-    def trigger(self, kind: str, source: str = "elle") -> bool:
+    def trigger(self, kind: str, source: str = "elle", rng: random.Random | None = None) -> bool:
         ok = {"bridge_closed": self._bridge_closed, "shift_change": self._shift_change,
-              "legendary_drop": self._legendary_drop}[kind]()
+              "legendary_drop": self._legendary_drop}[kind](rng or self.manual_rng)
         if ok:
             self.history.append((self.world.time, kind, source))
         return ok
 
-    def _bridge_closed(self) -> bool:
+    def _bridge_closed(self, rng: random.Random) -> bool:
         w, c = self.world, self.cfg["bridge_closed"]
         idx = next((i for i, b in enumerate(w.graph.bridges) if b.name == c["bridge"]), None)
         if idx is None or w.graph.bridges[idx].closed:
@@ -75,12 +79,13 @@ class Events:
                        f"yola yığılacak", broadcast=True)
         return True
 
-    def _shift_change(self) -> bool:
+    def _shift_change(self, rng: random.Random) -> bool:
         w, c = self.world, self.cfg["shift_change"]
-        on_duty = [p for p in w.agents if p.team == POLICE and p.visible]
-        if not on_duty:
+        # sıra bütün polisler üzerinden çekilir: o an kimin görevde olduğu kurayı değiştirmez
+        police = [p for p in w.agents if p.team == POLICE]
+        leaving = [p for p in rng.sample(police, len(police)) if p.visible][:c["police_count"]]
+        if not leaving:
             return False
-        leaving = self.rng.sample(on_duty, min(c["police_count"], len(on_duty)))
         karakol = w.graph.venue_by_name["Karakol"].node
         for p in leaving:
             p.place_at(w.graph, karakol)
@@ -92,10 +97,10 @@ class Events:
               broadcast=True)
         return True
 
-    def _legendary_drop(self) -> bool:
+    def _legendary_drop(self, rng: random.Random) -> bool:
         w, c = self.world, self.cfg["legendary_drop"]
         nodes = [n for n in w.graph.nodes.values() if n.kind in c["node_kinds"]]
-        n = self.rng.choice(nodes)
+        n = rng.choice(nodes)
         self.ground_keys.append(GroundKey(n.id, n.x, n.y, Key(LEGENDARY), w.time))
         w.log("event", f"EVENT: haritaya legendary key düştü (düğüm {n.id}), ilk ulaşan alır!",
               broadcast=True)
@@ -135,5 +140,5 @@ class Events:
             weights = self.cfg["random"]["weights"]
             kinds = sorted(weights)
             kind = self.rng.choices(kinds, [weights[k] for k in kinds])[0]
-            self.trigger(kind, "rastgele")
+            self.trigger(kind, "rastgele", random.Random(self.rng.getrandbits(64)))
             self.next_random = self._draw_next(now)

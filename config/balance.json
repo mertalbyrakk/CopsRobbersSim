@@ -1,0 +1,26 @@
+{
+  "_aciklama": "Denge testi (main_balance.py). Her kadro aynı seed'lerle oynatılır: başlangıç yerleri ve event takvimi kadrolar arasında aynıdır. Ölçümler checkpoints_sec anlarında alınır; böylece tek koşu 10, 20 ve 30 dakikalık maçların sonucunu birlikte verir.",
+
+  "runs": 100,
+  "first_seed": 1,
+  "seconds": 1800,
+  "checkpoints_sec": [600, 1200, 1800],
+  "random_events": true,
+
+  "_workers": "0 = otomatik: fiziksel çekirdek tahmini (mantıksal / 2) eksi 2, bilgisayar kullanılabilir kalsın",
+  "workers": 0,
+
+  "_sweeps": "vary: sayısı değişen hırsız kişiliği, kalan yerler rest listesine eşit bölünür (artan ilk sıradakine). police_rosters: hırsız kadrosu varsayılan, polis kadrosu değişir. Varsayılan kadrolar personalities.json'dan gelir.",
+  "thief_total": 8,
+  "sweeps": {
+    "agresif": { "title": "Agresif sayısı", "vary": "Agresif", "counts": [1, 2, 3, 4, 5, 6], "rest": ["Güvenli", "Pusucu"] },
+    "guvenli": { "title": "Güvenli sayısı", "vary": "Güvenli", "counts": [1, 2, 3, 4, 5, 6], "rest": ["Agresif", "Pusucu"] },
+    "pusucu":  { "title": "Pusucu sayısı",  "vary": "Pusucu",  "counts": [1, 2, 3, 4, 5, 6], "rest": ["Güvenli", "Agresif"] },
+    "polis":   { "title": "Polis kadrosu", "police_rosters": [
+      { "Kovalayan": 2, "Çıkış tutan": 2, "Devriye": 1 },
+      { "Kovalayan": 3, "Çıkış tutan": 2 },
+      { "Kovalayan": 5 }
+    ] }
+  },
+  "default_sweeps": ["agresif", "polis"]
+}
