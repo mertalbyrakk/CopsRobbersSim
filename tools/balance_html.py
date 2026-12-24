@@ -193,14 +193,14 @@ def _thief_tables(res: Results, sweep: Sweep, t: int) -> str:
             money_rows.append((i == 0, first + [
                 e("banked", money), e("level", lambda v: num(v, 2)),
                 pm(share, lambda v: f"%{v * 100:.0f}"), f"{med:.0f}. sn" if med else "—",
-                e("robberies"), e("aborted"), e("vaults", lambda v: num(v, 2))]))
+                e("robberies"), e("aborted"), e("vaults", lambda v: num(v, 2)), e("switches")]))
             fight_rows.append((i == 0, first + [e("arrested"), e("deaths"), e("kills"),
                                                 e("ambushes"), e("police_beaten")]))
             legend_rows.append((i == 0, first + [rate(tot("bank_wins"), tot("bank_tries")),
                                                  rate(tot("gallery_wins"), tot("gallery_tries"))]))
     return ("<h3>Para, level ve soygun (kişi başına)</h3><div class=card>" + table(
         ["Kadro", "Kişilik", "Güvene alınan", "Level", "Level 2'ye ulaşan", "Ortanca L2 süresi",
-         "Soygun", "Yarıda kalan", "Kasa"], money_rows, 2)
+         "Soygun", "Yarıda kalan", "Kasa", "Fikir değiştirme"], money_rows, 2)
         + "</div><h3>Çatışma ve kayıplar (kişi başına)</h3><div class=card>" + table(
         ["Kadro", "Kişilik", "Tutuklandı", "Öldü", "Öldürdü", "Pusu", "Polis yendi"], fight_rows, 2)
         + "</div><h3>Banka ve galeri (bütün maçların toplamı: başarılı/deneme)</h3><div class=card>"

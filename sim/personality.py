@@ -11,10 +11,19 @@ class ThiefPersonality:
     aggression: float
     patience: float
     greed: float
+    # Davranış değerleri: None ise config/ai_thief.json'daki ortak değer kullanılır
+    commitment: float | None = None        # plandan vazgeçme eşiği (switch_margin)
+    flee_threshold: float | None = None    # polisten kaçma eşiği (abort.threshold)
+    min_win: float | None = None           # saldırı için en az kazanma ihtimali
+    fear_floor: float | None = None        # dolu cep korkusunun tabanı
 
     def short(self) -> str:
         return (f"risk {self.risk_tolerance:.1f}  saldırganlık {self.aggression:.1f}  "
                 f"sabır {self.patience:.1f}  açgözlülük {self.greed:.1f}")
+
+
+TRAITS = ("risk_tolerance", "aggression", "patience", "greed")
+HABITS = ("commitment", "flee_threshold", "min_win", "fear_floor")
 
 
 def thief_roster(cfg: dict) -> list[ThiefPersonality]:
@@ -26,8 +35,8 @@ def thief_roster(cfg: dict) -> list[ThiefPersonality]:
             raise ValueError(f"personalities.json: roster'daki '{name}' thief_types'ta yok")
         v = types[name]
         for _ in range(int(count)):
-            out.append(ThiefPersonality(name, float(v["risk_tolerance"]), float(v["aggression"]),
-                                        float(v["patience"]), float(v["greed"])))
+            out.append(ThiefPersonality(name, **{k: float(v[k]) for k in TRAITS},
+                                        **{k: float(v[k]) for k in HABITS if v.get(k) is not None}))
     return out
 
 

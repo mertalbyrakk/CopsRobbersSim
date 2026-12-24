@@ -80,11 +80,12 @@
   },
 
   "attack": {
-    "_aciklama": "Saldırı puanı = (kazanma*worth(C+G) - worth(C)) / T^e * (pref_floor + saldırganlık). Kazanma = r^k/(1+r^k), r = predict_win. Tahmini ganimeti min_estimate altındaki hedefe saldırmaz",
+    "_aciklama": "Saldırı puanı = (kazanma*worth(C+G) - worth(C)) / T^e * (pref_floor + saldırganlık). Kazanma = r^k/(1+r^k), r = predict_win. Tahmini ganimeti min_estimate altındaki hedefe saldırmaz. Saldırı en fazla start_margin * disengage_dist (combat.json) uzaktan başlar, yoksa çatışma kuralı hemen iptal eder",
     "pref_floor": 0.05,
     "win_k": 3.0,
     "fight_sec": 5.0,
     "max_target_dist": 400,
+    "start_margin": 0.9,
     "steer_sec": 0.5,
     "min_win": 0.35,
     "min_estimate": 4000

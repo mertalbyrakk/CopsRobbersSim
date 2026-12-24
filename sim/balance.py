@@ -103,6 +103,7 @@ def snapshot(a: Agent) -> dict:
             banked=i.total_banked, spent=i.spent, robberies=i.robberies, aborted=i.aborted,
             vaults=i.vaults, sales=i.sales, arrested=i.arrested, kills=i.kills, deaths=i.deaths,
             ambushes=i.ambushes, police_beaten=i.police_beaten,
+            switches=a.memory.get("switches", 0),       # yoldayken plan değiştirme
             bank_tries=i.legendary_tries.get(BANK, 0), bank_wins=i.legendary_wins.get(BANK, 0),
             gallery_tries=i.legendary_tries.get(GALLERY, 0),
             gallery_wins=i.legendary_wins.get(GALLERY, 0))

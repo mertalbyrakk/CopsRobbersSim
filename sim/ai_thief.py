@@ -40,6 +40,12 @@ from .inventory import LEGENDARY, RARE
 from .senses import HEARD, SEEN_POLICE, SEEN_THIEF, perceive
 
 
+def _own(a, habit: str, default: float) -> float:
+    """Karakterin kendi davranış değeri; yoksa bütün hırsızların ortak ayarı."""
+    v = getattr(a.personality, habit)
+    return default if v is None else v
+
+
 @dataclass
 class Option:
     kind: str            # rob | legendary | vault | bank | exit | flee
@@ -223,7 +229,7 @@ class ThiefAI(Controller):
     def _worth(self, a, c: float) -> float:
         v = self.cfg["value"]
         r = a.personality.risk_tolerance
-        fear = max(v["fear_floor"], (1.0 - r) ** v["risk_exp"])
+        fear = max(_own(a, "fear_floor", v["fear_floor"]), (1.0 - r) ** v["risk_exp"])
         return c / (1.0 + v["carried_discount"] * fear * c / v["carried_ref"])
 
     def _greedy(self, a, g: float) -> float:
@@ -431,13 +437,19 @@ class ThiefAI(Controller):
                 m["plan_label"] = "bekliyor (her seçenek riskli)"
             return
         best = opts[0]
+        margin = 1 + _own(a, "commitment", self.cfg["switch_margin"])
+        if not replanning and (m.get("plan") or (None,))[0] == "attack":
+            # saldırırken kavşakta bir an durdu: hedefini her durakta baştan seçmesin
+            current = next((o for o in opts if o.key == m["plan"]), None)
+            if current is not None and best.score <= current.score * margin:
+                best = current
         if replanning:
             plan = m.get("plan")
             if plan is not None and plan[0] == "flee" and world.time < m.get("flee_until", -1.0):
                 return                      # kaçış süresi dolana kadar kaçmaya devam
             current = next((o for o in opts if plan is not None and o.key == plan), None)
             if current is not None and (current is best or
-                                        best.score <= current.score * (1 + self.cfg["switch_margin"])):
+                                        best.score <= current.score * margin):
                 return
             m["switches"] = m.get("switches", 0) + 1
         self._execute(world, a, best)
@@ -531,7 +543,7 @@ class ThiefAI(Controller):
             return False
         ab = self.cfg["abort"]
         progress = a.activity.progress if a.state == ACTING else 0.0
-        threshold = ab["threshold"]
+        threshold = _own(a, "flee_threshold", ab["threshold"])
         if a.state == ACTING and a.activity.data.get("legendary") \
                 and ab["legendary_threshold"] is not None:
             threshold = ab["legendary_threshold"]     # büyük ganimet için daha çok risk alır
@@ -615,10 +627,14 @@ class ThiefAI(Controller):
         if est < ac["min_estimate"]:
             return None                       # boş olduğu tahmin edilen hedefe değmez
         d_line = math.hypot(o.x - a.x, o.y - a.y)
-        if d_line > (max_dist or ac["max_target_dist"]):
+        if max_dist is None:
+            # çatışma kuralı uzaktaki saldırıyı hemen iptal eder: menzile girmeden başlama
+            max_dist = min(ac["max_target_dist"],
+                           ac["start_margin"] * world.combat.cfg["thief_hostility"]["disengage_dist"])
+        if d_line > max_dist:
             return None
         pw = self._win_prob(world, a, o)
-        if pw < ac["min_win"]:
+        if pw < _own(a, "min_win", ac["min_win"]):
             return None
         node = o.node if o.edge is None else o.next_node
         d = min(self._dist(world, a, node), d_line) if node is not None else d_line

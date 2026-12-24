@@ -20,7 +20,7 @@ from sim.fmt import money
 from tools.balance_html import leader_text, minutes, render
 
 THIEF_METRICS = ("banked", "level", "robberies", "aborted", "vaults", "sales", "arrested", "deaths",
-                 "kills", "ambushes", "police_beaten", "spent", "bank_tries", "bank_wins",
+                 "kills", "ambushes", "police_beaten", "switches", "spent", "bank_tries", "bank_wins",
                  "gallery_tries", "gallery_wins")
 POLICE_METRICS = ("arrests", "income", "defeated", "level")
 

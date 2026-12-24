@@ -196,6 +196,34 @@ def test_thief_waits_until_strong_enough():
     assert _wants_legendary(level=2, min_strength=1.0)         # 22 / 14
 
 
+def _thief_with(**habits):
+    pers = copy.deepcopy(PERS)
+    pers["thief_types"]["Güvenli"].update(habits)
+    return World(seed=1, personalities_cfg=pers).thieves()[0]
+
+
+def test_own_habits_override_shared_config():
+    from sim.ai_thief import _own
+    assert _own(_thief_with(), "min_win", 0.35) == 0.35
+    assert _own(_thief_with(min_win=0.0), "min_win", 0.35) == 0.0
+
+
+def test_attack_never_starts_beyond_disengage_distance():
+    cfgs = load_world_configs(True)
+    lim = cfgs["combat"]["thief_hostility"]["disengage_dist"]
+    w = World(seed=2)
+    ai, starts = w.controllers["thief"], []
+    original = ai._start_attack
+
+    def spy(world, a, o):
+        t = world.agent(o.target)
+        starts.append(math.hypot(a.x - t.x, a.y - t.y))
+        original(world, a, o)
+    ai._start_attack = spy
+    w.run(400)
+    assert starts and max(starts) < lim
+
+
 def test_fear_floor_only_changes_the_brave():
     def worth(floor):
         cfg = load_config("ai_thief")
