@@ -1,0 +1,44 @@
+{
+  "_aciklama": "Soygun, anahtar, kombo, satış ve çıkış kuralları (taslak).",
+
+  "cooldowns": {
+    "other_thieves_sec": 20,
+    "same_thief_sec": 90
+  },
+  "one_robber_at_a_time": true,
+
+  "combo_bonus": [[3, 0.10], [6, 0.20], [8, 0.30], [11, 0.50]],
+  "combo_counts": { "legendary": true, "vault": false },
+
+  "payout": {
+    "_aciklama": "goods = eşya, satış noktasında paraya çevrilir; cash = para, çıkışta güvene alınır",
+    "small_venue": "goods",
+    "vault": "cash",
+    "legendary": "cash"
+  },
+
+  "sell_sec": 2.0,
+
+  "abort": {
+    "keep_partial_loot": true,
+    "counts_for_combo": false,
+    "apply_cooldowns": true
+  },
+
+  "exit": {
+    "out_of_map_sec": [3.0, 4.0],
+    "keep_unsold_goods": true,
+    "keep_keys": true,
+    "respawn_node_kinds": ["kavsak"]
+  },
+
+  "heat_rule": {
+    "_aciklama": "Tek köşede kombo kasmaya karşı 'ısınan mekan' kuralı. Kapalı hazır duruyor.",
+    "enabled": false,
+    "window_sec": 120,
+    "loot_factor_per_recent": 0.8,
+    "min_factor": 0.3
+  },
+
+  "event_log_size": 300
+}

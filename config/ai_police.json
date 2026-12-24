@@ -1,0 +1,60 @@
+{
+  "_aciklama": "Polis fayda yapay zekası (taslak). Puanlar 'beklenen $ / saniye' cinsinden. Polis tutukladığı hırsızın güvene alınmamış ganimetinin yarısını kazanır, bu yüzden dolu olduğunu tahmin ettiği hırsızı önceliklendirir.",
+
+  "think_interval_sec": [0.8, 1.2],
+  "alert_interval_sec": 0.4,
+  "chase_replan_sec": 0.5,
+  "switch_margin": 0.25,
+
+  "senses": { "sight": 150, "hearing": 300 },
+  "radio": {
+    "_aciklama": "Telsiz: bir polisin gördüğü hırsızı bütün polisler bilir",
+    "intel_memory_sec": 25
+  },
+
+  "suspicion": {
+    "_aciklama": "Ganimet görünmez; polis davranıştan tahmin eder ($ cinsinden tahmin)",
+    "base_thief_value": 3000,
+    "seen_robbing_factor": 1.0,
+    "seen_vault_factor": 1.0,
+    "legendary_factor": 1.0,
+    "exit_rush_dist": 250,
+    "exit_rush_bonus": 8000
+  },
+
+  "chase": {
+    "pref_floor": 0.3,
+    "overhead_sec": 3.0,
+    "crowd_penalty": 0.6,
+    "backup_need_at_risk0": 1.6,
+    "backup_need_at_risk1": 0.9
+  },
+
+  "alarm": {
+    "pref_floor": 0.5,
+    "overhead_sec": 5.0
+  },
+
+  "intercept": {
+    "_aciklama": "Kovalanan hırsız bir köprü ucuna yakınsa, kovalamayan en yakın polis köprünün öbür ucuna gider",
+    "trigger_dist": 260,
+    "factor": 0.8
+  },
+
+  "hold_exit": {
+    "rate": 220,
+    "pref_floor": 0.1,
+    "crowd_factor": 0.15,
+    "check_sec": 2.0,
+    "camp_limit": null
+  },
+
+  "patrol": { "rate": 120 },
+
+  "heal": {
+    "_aciklama": "Can bu eşiğin altına düşerse karakola dönüp iyileşir: eşik = base + (1-risk)*extra",
+    "threshold_base": 25,
+    "threshold_extra": 30,
+    "score": 100000
+  }
+}

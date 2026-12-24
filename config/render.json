@@ -1,0 +1,126 @@
+{
+  "window": { "width": 1920, "height": 1200, "fps": 60, "title": "Polis-Hırsız Simülasyonu",
+              "maximize": true, "dpi_aware": true },
+
+  "hud": {
+    "_aciklama": "İzleme ekranı düzeni: üstte bar, sağda sabit genişlikte yan panel, solda harita (görselin en-boy oranıyla), haritanın altında kart şeridi (en az bottom_min_h)",
+    "top_h": 44,
+    "side_w": 480,
+    "bottom_min_h": 150,
+    "font": 15,
+    "small_font": 13,
+    "head_font": 15,
+    "bg": [6, 11, 22],
+    "panel": [10, 17, 32],
+    "border": [40, 70, 95],
+    "dim": [120, 135, 150],
+    "button": [20, 34, 58],
+    "button_hover": [32, 52, 84],
+    "button_on": [0, 95, 110],
+    "state_colors": {
+      "danger": [255, 90, 80],
+      "loot": [255, 205, 60],
+      "safe": [90, 230, 130],
+      "dim": [120, 135, 150],
+      "normal": [215, 230, 240],
+      "hidden": [190, 140, 255]
+    }
+  },
+
+  "background": {
+    "path": "assets/map_bg.png",
+    "scale": 1.3128205128205128,
+    "graph_y_offset": 200.0
+  },
+
+  "camera": { "zoom_min": 0.4, "zoom_max": 6.0, "zoom_step": 1.15 },
+
+  "fonts": { "names": "segoeui,arial,dejavusans", "label_size": 14, "ui_size": 15 },
+
+  "colors": {
+    "thief": [255, 70, 200],
+    "agent_outline": [10, 15, 30],
+    "selected": [255, 255, 255],
+    "loot": [255, 210, 40],
+
+    "act_rob": [255, 70, 200],
+    "act_vault": [255, 210, 40],
+    "act_sell": [60, 230, 120],
+    "act_legendary": [255, 40, 40],
+    "alarm": [255, 40, 40],
+    "log_highlight": [255, 210, 40],
+
+    "edge_road": [255, 255, 0],
+    "edge_giris": [180, 180, 180],
+    "edge_bridge": [255, 140, 0],
+    "edge_bridge_closed": [255, 40, 40],
+
+    "node_kavsak": [255, 255, 0],
+    "node_uc": [200, 200, 0],
+    "node_cikis": [255, 40, 40],
+    "node_baglanti": [200, 200, 200],
+    "node_mekan": [0, 255, 120],
+
+    "label_text": [235, 245, 255],
+    "label_bg": [8, 14, 28, 200],
+    "panel_bg": [8, 14, 28, 220],
+    "panel_text": [220, 235, 245],
+    "panel_accent": [0, 230, 230]
+  },
+
+  "icons": {
+    "_aciklama": "Karakter ikonları: <dir>/hirsiz_<renk>.png ve polis_<renk>.png. Karakterler takım içindeki sıralarına göre bu listelerden renk alır (fazlası başa döner). Rota rengi ikonun halkasından otomatik okunur. size_world: ikonun harita birimi cinsinden çapı; ekrandaki boyutu min_px-max_px arasında tutulur.",
+    "dir": "assets/icons",
+    "thief_colors": ["kirmizi", "mavi", "yesil", "sari", "mor", "turuncu", "pembe", "beyaz"],
+    "police_colors": ["mavi", "kirmizi", "yesil", "turuncu", "mor"],
+    "size_world": 22,
+    "min_px": 22,
+    "max_px": 54,
+    "civilian_alpha": 190
+  },
+
+  "panel": { "icon_px": 64, "slot_px": 64 },
+
+  "card": {
+    "_aciklama": "Seçili karakterin bilgi kartı. Eşya ikonları <items_dir>/silah_<level>.png, zirh_<level>.png, araba_<level>.png. Eşyası olmayan slot gri gölge + kesik çerçeve.",
+    "items_dir": "assets/items",
+    "width": 430,
+    "icon_px": 72,
+    "slot_px": 72,
+    "title_size": 19,
+    "small_size": 13,
+    "empty_alpha": 55,
+    "dim_text": [130, 145, 160],
+    "slot_bg": [18, 26, 44],
+    "slot_border": [90, 105, 125],
+    "level_colors": { "1": [70, 190, 70], "2": [150, 60, 210], "3": [245, 200, 30] }
+  },
+
+  "sizes": {
+    "pick_radius_px": 14,
+    "venue_pick_radius_px": 18,
+    "route_width": 3
+  },
+
+  "keys": {
+    "toggle_graph": "g",
+    "toggle_all_bridges": "b",
+    "bridge_1": "1",
+    "bridge_2": "2",
+    "bridge_3": "3",
+    "toggle_labels": "l",
+    "toggle_log": "e",
+    "toggle_help": "h",
+    "pause": "space",
+    "reset_view": "r",
+    "speed_up": "=",
+    "speed_down": "-",
+    "fullscreen": "f11",
+    "event_bridge": "f1",
+    "event_shift": "f2",
+    "event_key": "f3",
+    "cards_tab": "tab"
+  },
+
+  "speed_levels": [0.25, 0.5, 1, 2, 4, 8]
+}

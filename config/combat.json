@@ -1,0 +1,50 @@
+{
+  "_aciklama": "Çatışma kuralları (tasarım dokümanı, taslak). İki taraf birbirinin silah menzilindeyken başlar, birkaç saniye sürer. Saniyede toplam damage_per_sec hasar, güç oranına göre paylaşılır: A'nın verdiği = 25 * G_A / (G_A + G_B). Aynı taraftaki güçler toplanır. Menzilden çıkan kurtulur ama çıkana kadar hasar alır.",
+
+  "damage_per_sec": 25.0,
+  "max_hp": 100.0,
+  "regen_per_sec": 2.0,
+  "regen_delay_sec": 5.0,
+
+  "thief": {
+    "level_power":   { "1": 10, "2": 16, "3": 24 },
+    "weapon_bonus":  { "1": 0,  "2": 6,  "3": 12 },
+    "armor_bonus":   { "0": 0,  "1": 0,  "2": 3,  "3": 6 },
+    "weapon_range":  { "1": 50, "2": 65, "3": 80 }
+  },
+  "police": {
+    "power": { "1": 14, "2": 22, "3": 32 },
+    "range": { "1": 50, "2": 65, "3": 80 }
+  },
+
+  "arrest": {
+    "police_share": 0.5,
+    "jail_sec": 15.0,
+    "confiscate_keys": true
+  },
+
+  "police_defeated": {
+    "_aciklama": "Hırsız polisi yenerse polis karakola döner (dokümanda süre yok, taslak)",
+    "down_sec": 10.0
+  },
+
+  "death": {
+    "_aciklama": "Hırsız hırsıza ölünce: ganimet, anahtar, silah ve zırh öldürene geçer; araba kalır; 3-4 sn sonra rastgele yerde sivil doğar",
+    "respawn_sec": [3.0, 4.0],
+    "killer_becomes_known_thief": true
+  },
+
+  "ambush": {
+    "_aciklama": "Pusuda (hareketsiz, gizli) bekleyen sadece conceal_dist içinden görülür ve duyulmaz. Gizliyken ilk ateşi açanın gücü duration_sec boyunca bonus kadar artar",
+    "conceal_dist": 45,
+    "bonus": 0.5,
+    "duration_sec": 3.0
+  },
+
+  "thief_hostility": {
+    "_aciklama": "Saldırı ilanından sonra iki hırsız bu mesafeden fazla uzaklaşırsa çatışma biter",
+    "disengage_dist": 170
+  },
+
+  "combat_log_gap_sec": 3.0
+}

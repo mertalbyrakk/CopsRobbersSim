@@ -1,0 +1,23 @@
+{
+  "_aciklama": "Mekan değerleri (tasarım dokümanı, taslak). rob_sec: soygun süresi, loot: ganimet ($), rare_key_p: rare key düşürme ihtimali, vault_sec/vault_cash/vault_legendary_p: kasa süresi, kasa parası, kasadan legendary key ihtimali. requires=legendary: legendary key ister, kasası yoktur.",
+
+  "venues": {
+    "Otel":            { "rob_sec": 35, "loot": 18000, "rare_key_p": 0.25, "vault_sec": 20, "vault_cash": 30000, "vault_legendary_p": 0.25 },
+    "Villa 1":         { "rob_sec": 25, "loot": 12000, "rare_key_p": 0.20, "vault_sec": 20, "vault_cash": 22000, "vault_legendary_p": 0.20 },
+    "Villa 2":         { "rob_sec": 25, "loot": 12000, "rare_key_p": 0.20, "vault_sec": 20, "vault_cash": 22000, "vault_legendary_p": 0.20 },
+    "Villa 3":         { "rob_sec": 25, "loot": 12000, "rare_key_p": 0.20, "vault_sec": 20, "vault_cash": 22000, "vault_legendary_p": 0.20 },
+    "Mücevherci":      { "rob_sec": 20, "loot": 9000,  "rare_key_p": 0.18, "vault_sec": 15, "vault_cash": 16000, "vault_legendary_p": 0.15 },
+    "Kuyumcu":         { "rob_sec": 20, "loot": 9000,  "rare_key_p": 0.18, "vault_sec": 15, "vault_cash": 16000, "vault_legendary_p": 0.15 },
+    "Silahçı":         { "rob_sec": 15, "loot": 6000,  "rare_key_p": 0.15, "vault_sec": 15, "vault_cash": 11000, "vault_legendary_p": 0.10 },
+    "Zırhçı":          { "rob_sec": 15, "loot": 6000,  "rare_key_p": 0.15, "vault_sec": 15, "vault_cash": 11000, "vault_legendary_p": 0.10 },
+    "Striptiz kulübü": { "rob_sec": 15, "loot": 5000,  "rare_key_p": 0.12, "vault_sec": 12, "vault_cash": 9000,  "vault_legendary_p": 0.08 },
+    "Şarapçı":         { "rob_sec": 12, "loot": 4000,  "rare_key_p": 0.12, "vault_sec": 12, "vault_cash": 7000,  "vault_legendary_p": 0.08 },
+    "Pansiyon":        { "rob_sec": 12, "loot": 4000,  "rare_key_p": 0.12, "vault_sec": 12, "vault_cash": 7000,  "vault_legendary_p": 0.08 },
+    "Eczane":          { "rob_sec": 10, "loot": 3000,  "rare_key_p": 0.10, "vault_sec": 10, "vault_cash": 5500,  "vault_legendary_p": 0.06 },
+    "Benzinlik":       { "rob_sec": 10, "loot": 3000,  "rare_key_p": 0.10, "vault_sec": 10, "vault_cash": 5500,  "vault_legendary_p": 0.06 },
+    "Kafe":            { "rob_sec": 8,  "loot": 2000,  "rare_key_p": 0.10, "vault_sec": 10, "vault_cash": 4000,  "vault_legendary_p": 0.05 },
+    "Burger King":     { "rob_sec": 8,  "loot": 2000,  "rare_key_p": 0.10, "vault_sec": 10, "vault_cash": 4000,  "vault_legendary_p": 0.05 },
+    "Merkez bankası":  { "rob_sec": 70, "loot": 120000, "requires": "legendary" },
+    "Sanat galerisi":  { "rob_sec": 40, "loot": 60000,  "requires": "legendary" }
+  }
+}

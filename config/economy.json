@@ -1,0 +1,38 @@
+{
+  "_aciklama": "Ekonomi ve level (tasarım dokümanı, taslak). Sadece güvene alınan para harcanır; alışveriş haritanın dışında, çıkıştan sonra yapılır. Level atlamak bir satın almadır.",
+
+  "max_level": 3,
+
+  "thief_prices": {
+    "_aciklama": "Level 1: temel silah ve araba ücretsiz, zırh yok. Kendi levelinden yüksek ekipman satın alınamaz.",
+    "level":  { "2": 100000, "3": 250000 },
+    "weapon": { "2": 25000,  "3": 60000 },
+    "armor":  { "2": 15000,  "3": 40000 },
+    "car":    { "2": 30000,  "3": 80000 }
+  },
+
+  "police_levels": {
+    "_aciklama": "Polis para harcamaz; tutuklamalardan toplam kazancı bu eşikleri geçince level atlar, silahı/zırhı/arabası o levele yükselir",
+    "thresholds": { "2": 100000, "3": 250000 }
+  },
+
+  "shopping": {
+    "_aciklama": "Her alışverişte en yüksek puanlı alınabilir şey alınır, puan min_score altına düşene kadar tekrar edilir (fiyatı harcanabilir paranın rich_fraction'ından azsa puan ne olursa olsun alınır). Puan = (dövüş_ağırlığı * göreli güç artışı + hız_ağırlığı * speed_scale * göreli hız artışı + level için açılan potansiyel) / fiyat * 100000. dövüş_ağırlığı = base + aggression_w*saldırganlık, hız_ağırlığı = base + fear_w*(1-risk), level potansiyeli = unlock_w * (0.5+sabır)",
+    "combat_base": 0.4,
+    "combat_aggression_w": 1.0,
+    "speed_base": 0.2,
+    "speed_fear_w": 1.0,
+    "speed_scale": 4.0,
+    "range_w": 0.3,
+    "unlock_w": 0.6,
+    "min_score": 0.08,
+    "rich_fraction": 0.25,
+    "save_for_level": {
+      "_aciklama": "Sabırlı hırsız level parasına yakınsa ekipman almaz, biriktirir",
+      "min_patience": 0.6,
+      "min_fraction": 0.4
+    }
+  },
+
+  "jail_sec_per_level": 0.0
+}

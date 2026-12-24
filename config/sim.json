@@ -1,0 +1,49 @@
+{
+  "seed": 42,
+  "tick_dt": 0.05,
+  "graph_path": "data/city_graph.json",
+
+  "agents": {
+    "_aciklama": "Kadrolar config/personalities.json -> thief_roster / police_roster'dan gelir. thief_controller: ai | test, police_controller: ai | wander",
+    "police_start_at": "Karakol",
+    "thief_controller": "ai",
+    "police_controller": "ai"
+  },
+
+  "movement": {
+    "_aciklama": "Hız = base_speed * araba çarpanı. Sadece araba seviyesine ve tarafa bağlıdır, rastgele oynama yoktur. Araba çarpanları tasarım dokümanındaki güç tablosundan (araba hızı hırsız / polis). base_speed birim dönüşümüdür: 1,00 = 80 harita birimi/sn",
+    "base_speed": 80.0,
+    "car_speed": {
+      "thief":  { "1": 1.00, "2": 1.15, "3": 1.30 },
+      "police": { "1": 1.05, "2": 1.20, "3": 1.30 }
+    }
+  },
+
+  "test_equipment": {
+    "_aciklama": "TEST İÇİN: başlangıçta level, silah, zırh ve arabayı rastgele ata (ayrı bir RNG ile, kadroyu değiştirmez). Zırh 0 = yok. Polisin ekipmanı kendi levelidir. Ekonomi aşamasında (satın alma) kapatılacak.",
+    "random": false,
+    "level": [1, 3],
+    "thief_weapon": [1, 3],
+    "thief_armor": [0, 3],
+    "thief_car": [1, 3]
+  },
+
+  "test_wander": {
+    "idle_at_venue_sec": [1.0, 3.0],
+    "allow_through_venues": false
+  },
+
+  "test_thief": {
+    "_aciklama": "3. aşamadaki yapay zekaya kadar geçici, basit hırsız davranışı",
+    "sell_after_combo": [1, 8],
+    "retry_sec": 1.0
+  },
+
+  "bridges": {
+    "names": {
+      "15-22": "Alt otoyol (batı)",
+      "22-25": "Alt otoyol (doğu)",
+      "18-24": "Üst köprü"
+    }
+  }
+}

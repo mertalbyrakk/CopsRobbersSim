@@ -1,0 +1,25 @@
+{
+  "_aciklama": "Eventler (tasarım dokümanındaki adaylardan, haritada ek veri gerektirmeyen üçü). Elle (izleme ekranındaki butonlarla) ya da rastgele aralıklarla tetiklenir. Rastgele zamanlama ayrı bir seed'li RNG ile üretilir: aynı seed = aynı zamanda, aynı yerde aynı event (denge testinde adil karşılaştırma için). ATM patladı ve para nakil aracı haritada ATM/rota verisi gerektirdiği için henüz yok.",
+
+  "random": {
+    "enabled": false,
+    "interval_sec": [90, 180],
+    "weights": { "bridge_closed": 1.0, "shift_change": 1.0, "legendary_drop": 1.0 }
+  },
+
+  "bridge_closed": {
+    "bridge": "Üst köprü",
+    "duration_sec": 45
+  },
+
+  "shift_change": {
+    "police_count": 2,
+    "duration_sec": 40
+  },
+
+  "legendary_drop": {
+    "node_kinds": ["kavsak"],
+    "pickup_dist": 12,
+    "expire_sec": 180
+  }
+}
