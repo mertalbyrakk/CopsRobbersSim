@@ -17,7 +17,12 @@ Bu dokümandaki bütün sayılar **başlangıç taslağıdır**. Simülasyon ça
 
 Ganimet üç aşamalı bir yolculuk yapar: soygun, satış noktasında paraya çevirme ve haritadan çıkış. Her aşamada taşınan şey çalınabilir.
 
-*Diagram: Para ancak haritadan çıkınca güvende (oyun akışı · 4 adım, 2 kayıp yolu)*
+```mermaid
+flowchart LR
+    A[Soygun] --> B[Satış] --> C[Haritadan çıkış] --> D[Para güvende]
+    A & B & C -. polise yakalanırsa .-> E[Tutuklanma]
+    A & B & C -. rakip hırsıza yenilirse .-> F[Ölüm]
+```
 
 Polise yakalanan 15 saniye hapis yatar, rakip hırsıza ölen silahını ve zırhını kaybeder; ikisi de sonra yeniden doğar. Haritadan çıkan, alışveriş yapıp 3–4 saniye sonra rastgele bir yerde sivil olarak döner.
 
@@ -25,7 +30,7 @@ Polise yakalanan 15 saniye hapis yatar, rakip hırsıza ölen silahını ve zır
 
 Şehir üç adadan oluşur; sol adadan sağ adaya geçmenin iki yolu vardır: üst köprü ya da orta adanın içinden geçen alt otoyol. Haritadan çıkmak için alt otoyolun iki ucundan birine gitmek gerekir.
 
-*Diagram: Adalar arası iki geçit var: üst köprü ve alt otoyol (şehir şeması · 3 ada, 2 geçit, 2 çıkış)*
+![Şehir: üç ada, üst köprü, alt otoyol ve iki uçtaki çıkışlar](media/overview.png)
 
 - **Darboğazlar:** Üst köprü ve orta ada. Polisler buraları sürekli tutmaz; sadece kovalamada kaçan hırsızın önünü kesmek için kullanır. Asıl tutulan yerler iki çıkıştır.
 - **Orta ada:** Sadece karakol ve sanat galerisi var. Otoyoldan geçen herkes karakolun dibinden geçer, bu yüzden hırsızların üst köprüyü tercih etmesi beklenir.
@@ -221,7 +226,7 @@ Kimse başkasının ne kadar ganimet taşıdığını göremez; bazen 500 $ içi
 
 Çatışma silahla yapılır, temas gerekmez: iki taraf birbirinin silah menzilindeyken başlar. Anlık bir zar atışı değil, birkaç saniye sürer. Her saniye iki taraf güçlerinin oranı kadar hasar verir, canı biten kaybeder. Güçlü taraf genelde kazanır ama zayıf tarafın her zaman şansı vardır.
 
-```latex
+```math
 P_A = \frac{G_A}{G_A + G_B}
 ```
 
