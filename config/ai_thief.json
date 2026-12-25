@@ -13,11 +13,12 @@
   },
 
   "value": {
-    "_aciklama": "Taşınan para güvendeki para kadar değerli değildir: worth(C) = C / (1 + k*korku*C/C_ref), korku = max(fear_floor, (1-risk)^risk_exp). fear_floor: en cesur hırsız bile dolu cebi en az bu kadar riskli görür (0 = taban yok)",
+    "_aciklama": "Taşınan para güvendeki para kadar değerli değildir: worth(C) = C / (1 + k*korku*C/C_ref), korku = max(fear_floor, (1-risk)^risk_exp). fear_floor: en cesur hırsız bile dolu cebi en az bu kadar riskli görür (0 = taban yok). power_trust: polislerden güçlü hırsızın korkusu, kayıp riski ve kaçma isteği (güç oranı)^power_trust'a bölünür; zayıfken etkisizdir (0 = kapalı). Ölçülen gerçek kayıp hızı yaklaşık 3'e uyuyor",
     "carried_ref": 40000,
     "carried_discount": 1.5,
     "risk_exp": 2.0,
     "fear_floor": 0.0,
+    "power_trust": 3.0,
     "reentry_extra_sec": 8,
     "greed_ref": 10000,
     "greed_size_exp": 0.6,

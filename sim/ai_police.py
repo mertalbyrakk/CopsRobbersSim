@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from .agent import ACTING, MOVING, OFF_MAP_STATES, POLICE, WAITING
 from .config import load_config
 from .controllers import Controller
+from .personality import own
 from .senses import SEEN_THIEF, perceive
 
 
@@ -212,7 +213,7 @@ class PoliceAI(Controller):
             g_us = world.combat.power(p) + sum(world.combat.power(a) for a in allies)
             ratio = g_us / max(1e-6, world.combat.power(thief))
             win = min(1.0, ratio / need) ** 2
-            crowd = 1.0 / (1.0 + ch["crowd_penalty"] * len(allies))
+            crowd = 1.0 / (1.0 + own(p, "crowd_penalty", ch["crowd_penalty"]) * len(allies))
             value = (c["suspicion"]["base_thief_value"] + it.suspicion) * share
             T = d / p.speed + ch["overhead_sec"]
             score = value * win * crowd * (ch["pref_floor"] + pers.chase) / T
@@ -273,7 +274,7 @@ class PoliceAI(Controller):
         if pn is None or pn == p.node:
             pn = world.rng.choice([n for n in world.target_nodes if n != p.node])
             p.memory["patrol_node"] = pn
-        pr = c["patrol"]["rate"] * (1.0 + 0.5 * (pers.chase - pers.hold_exit))
+        pr = own(p, "patrol_rate", c["patrol"]["rate"]) * (1.0 + 0.5 * (pers.chase - pers.hold_exit))
         venue = g.venue_by_node.get(pn)
         out.append(PoliceOption("patrol", pn, pn, pr, f"devriye: {venue.name if venue else pn}"))
 
@@ -297,7 +298,8 @@ class PoliceAI(Controller):
             plan = m.get("plan")
             current = next((o for o in opts if o.key == plan), None)
             if current is not None and (current is best or
-                                        best.score <= current.score * (1 + self.cfg["switch_margin"])):
+                                        best.score <= current.score
+                                        * (1 + own(p, "commitment", self.cfg["switch_margin"]))):
                 return
         self._execute(world, p, best)
 

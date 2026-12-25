@@ -16,6 +16,7 @@ class ThiefPersonality:
     flee_threshold: float | None = None    # polisten kaçma eşiği (abort.threshold)
     min_win: float | None = None           # saldırı için en az kazanma ihtimali
     fear_floor: float | None = None        # dolu cep korkusunun tabanı
+    power_trust: float | None = None       # güçlendikçe korkunun ne kadar hızlı azaldığı
 
     def short(self) -> str:
         return (f"risk {self.risk_tolerance:.1f}  saldırganlık {self.aggression:.1f}  "
@@ -23,7 +24,7 @@ class ThiefPersonality:
 
 
 TRAITS = ("risk_tolerance", "aggression", "patience", "greed")
-HABITS = ("commitment", "flee_threshold", "min_win", "fear_floor")
+HABITS = ("commitment", "flee_threshold", "min_win", "fear_floor", "power_trust")
 
 
 def thief_roster(cfg: dict) -> list[ThiefPersonality]:
@@ -46,10 +47,24 @@ class PolicePersonality:
     chase: float            # kovalama isteği
     hold_exit: float        # çıkış tutma isteği
     risk_tolerance: float
+    # Davranış değerleri: None ise config/ai_police.json'daki ortak değer kullanılır
+    commitment: float | None = None        # plandan vazgeçme eşiği (switch_margin)
+    patrol_rate: float | None = None       # devriyenin puanı (patrol.rate)
+    crowd_penalty: float | None = None     # başkasının kovaladığı hırsıza gitme isteksizliği
 
     def short(self) -> str:
         return (f"kovalama {self.chase:.1f}  çıkış tutma {self.hold_exit:.1f}  "
                 f"risk {self.risk_tolerance:.1f}")
+
+
+POLICE_TRAITS = ("chase", "hold_exit", "risk_tolerance")
+POLICE_HABITS = ("commitment", "patrol_rate", "crowd_penalty")
+
+
+def own(a, habit: str, default: float) -> float:
+    """Karakterin kendi davranış değeri; yoksa takımının ortak ayarı."""
+    v = getattr(a.personality, habit)
+    return default if v is None else v
 
 
 def police_roster(cfg: dict) -> list[PolicePersonality]:
@@ -60,6 +75,7 @@ def police_roster(cfg: dict) -> list[PolicePersonality]:
             raise ValueError(f"personalities.json: roster'daki '{name}' police_types'ta yok")
         v = types[name]
         for _ in range(int(count)):
-            out.append(PolicePersonality(name, float(v["chase"]), float(v["hold_exit"]),
-                                         float(v["risk_tolerance"])))
+            out.append(PolicePersonality(name, **{k: float(v[k]) for k in POLICE_TRAITS},
+                                         **{k: float(v[k]) for k in POLICE_HABITS
+                                            if v.get(k) is not None}))
     return out

@@ -36,7 +36,8 @@ def gene_bounds(cfg: dict) -> dict[str, tuple[float, float]]:
 def handmade(pers_cfg: dict, thief_cfg: dict, names) -> list[dict[str, float]]:
     """Eldeki kişilikler, davranış değerleri ortak ayardan doldurulmuş olarak."""
     shared = {"commitment": thief_cfg["switch_margin"], "flee_threshold": thief_cfg["abort"]["threshold"],
-              "min_win": thief_cfg["attack"]["min_win"], "fear_floor": thief_cfg["value"]["fear_floor"]}
+              "min_win": thief_cfg["attack"]["min_win"], "fear_floor": thief_cfg["value"]["fear_floor"],
+              "power_trust": thief_cfg["value"]["power_trust"]}
     out = []
     for n in names:
         v = pers_cfg["thief_types"][n]

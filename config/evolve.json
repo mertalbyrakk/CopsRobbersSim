@@ -20,7 +20,7 @@
   "final_matches": 300,
 
   "genes": {
-    "_aciklama": "öğrenilen değerler ve sınırları: 4 kişilik + 4 davranış",
+    "_aciklama": "öğrenilen değerler ve sınırları: 4 kişilik + 5 davranış",
     "risk_tolerance": [0.0, 1.0],
     "aggression": [0.0, 1.0],
     "patience": [0.0, 1.0],
@@ -28,6 +28,7 @@
     "commitment": [0.0, 2.0],
     "flee_threshold": [0.05, 0.95],
     "min_win": [0.1, 0.9],
-    "fear_floor": [0.0, 1.0]
+    "fear_floor": [0.0, 1.0],
+    "power_trust": [0.0, 5.0]
   }
 }

@@ -203,9 +203,31 @@ def _thief_with(**habits):
 
 
 def test_own_habits_override_shared_config():
-    from sim.ai_thief import _own
-    assert _own(_thief_with(), "min_win", 0.35) == 0.35
-    assert _own(_thief_with(min_win=0.0), "min_win", 0.35) == 0.0
+    from sim.personality import own
+    assert own(_thief_with(), "min_win", 0.35) == 0.35
+    assert own(_thief_with(min_win=0.0), "min_win", 0.35) == 0.0
+
+
+def test_strong_thief_fears_less():
+    cfg = load_config("ai_thief")
+    cfg["value"]["power_trust"] = 3.0
+    w, ai = World(seed=1), ThiefAI(cfg)
+    a = w.thieves()[0]
+
+    def look():
+        ai.options(w, a)
+        return a.memory["exposure"], ai._worth(a, 40000), ai.base_hazard(a)
+    a.weapon_level = 1
+    weak = look()
+    assert weak[0] == 1.0                                       # level 1: polisten zayıf
+    a.level = a.weapon_level = 3
+    strong = look()
+    assert strong[0] < 0.1 and strong[1] > weak[1] and strong[2] < weak[2]
+    a.hp = 20
+    assert look()[0] == 1.0                                     # yaralıyken yine korkar
+    cfg["value"]["power_trust"] = 0.0
+    a.hp = 100
+    assert look()[0] == 1.0
 
 
 def test_attack_never_starts_beyond_disengage_distance():

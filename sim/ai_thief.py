@@ -37,13 +37,8 @@ from .agent import ACTING, MOVING, OFF_MAP_STATES, POLICE, THIEF, WAITING
 from .config import load_config
 from .controllers import Controller
 from .inventory import LEGENDARY, RARE
+from .personality import own
 from .senses import HEARD, SEEN_POLICE, SEEN_THIEF, perceive
-
-
-def _own(a, habit: str, default: float) -> float:
-    """Karakterin kendi davranış değeri; yoksa bütün hırsızların ortak ayarı."""
-    v = getattr(a.personality, habit)
-    return default if v is None else v
 
 
 @dataclass
@@ -229,7 +224,8 @@ class ThiefAI(Controller):
     def _worth(self, a, c: float) -> float:
         v = self.cfg["value"]
         r = a.personality.risk_tolerance
-        fear = max(_own(a, "fear_floor", v["fear_floor"]), (1.0 - r) ** v["risk_exp"])
+        fear = max(own(a, "fear_floor", v["fear_floor"]), (1.0 - r) ** v["risk_exp"])
+        fear *= a.memory.get("exposure", 1.0)          # güçlüyse cebindeki daha güvende
         return c / (1.0 + v["carried_discount"] * fear * c / v["carried_ref"])
 
     def _greedy(self, a, g: float) -> float:
@@ -246,7 +242,24 @@ class ThiefAI(Controller):
         prior_t = r["learn_prior_sec"]
         losses = a.inv.arrested + a.inv.deaths
         t = a.memory.get("carry_time", 0.0)
-        return (r["base_hazard"] * prior_t + losses) / (prior_t + t)
+        return (r["base_hazard"] * prior_t + losses) / (prior_t + t) * a.memory.get("exposure", 1.0)
+
+    def _update_exposure(self, world, a) -> None:
+        """Savunmasızlık (0-1): polislerden güçlü hırsız daha az kaybeder, o kadar da az korkar.
+
+        max(1, kendi gücü * can / polislerin ortalama gücü)^-power_trust. Zayıfken 1'dir."""
+        trust = own(a, "power_trust", self.cfg["value"]["power_trust"])
+        ratio = self._power_ratio(world, a) if trust else None
+        a.memory["exposure"] = max(1.0, ratio) ** -trust if ratio else 1.0
+
+    @staticmethod
+    def _power_ratio(world, a) -> float | None:
+        """Kendi gücü (canla orantılı) / polislerin ortalama gücü. Polis leveli duyurulur."""
+        cb = world.combat
+        police = [cb.base_power(o) for o in world.agents if o.team == POLICE]
+        if not police:
+            return None
+        return cb.base_power(a) * a.hp / cb.max_hp / (sum(police) / len(police))
 
     def _hazard_at(self, world, a, x: float, y: float) -> float:
         r = self.cfg["risk"]
@@ -275,18 +288,15 @@ class ThiefAI(Controller):
             total += r["alarm_weight"] * (1.0 - 0.5 * pers.aggression) * f
         mult = r["perception_mult_at_risk0"] + (r["perception_mult_at_risk1"]
                                                  - r["perception_mult_at_risk0"]) * pers.risk_tolerance
-        return total * mult
+        return total * mult * a.memory.get("exposure", 1.0)
 
     def _strong_enough(self, world, a) -> bool:
-        """Banka/galeri için polise göre yeterince güçlü mü? (Polislerin leveli duyurulur.)"""
+        """Banka/galeri için polise göre yeterince güçlü mü?"""
         need = self.cfg["legendary"]["min_strength"]
         if need is None:
             return True
-        cb = world.combat
-        police = [cb.base_power(o) for o in world.agents if o.team == POLICE]
-        if not police:
-            return True
-        return cb.base_power(a) * a.hp / cb.max_hp >= need * sum(police) / len(police)
+        ratio = self._power_ratio(world, a)
+        return ratio is None or ratio >= need
 
     def _coast_clear(self, world, a, venue: str) -> bool:
         """Hatırladığı polislerin hepsi hem kendisinden hem hedeften yeterince uzakta mı?"""
@@ -322,6 +332,7 @@ class ThiefAI(Controller):
     # =================================================================
     def options(self, world, a) -> list[Option]:
         inv, rules, g = a.inv, world.rules, world.graph
+        self._update_exposure(world, a)
         base = self.base_hazard(a)
         h_self = self._hazard_at(world, a, a.x, a.y)
         carried = inv.carried_value
@@ -437,7 +448,7 @@ class ThiefAI(Controller):
                 m["plan_label"] = "bekliyor (her seçenek riskli)"
             return
         best = opts[0]
-        margin = 1 + _own(a, "commitment", self.cfg["switch_margin"])
+        margin = 1 + own(a, "commitment", self.cfg["switch_margin"])
         if not replanning and (m.get("plan") or (None,))[0] == "attack":
             # saldırırken kavşakta bir an durdu: hedefini her durakta baştan seçmesin
             current = next((o for o in opts if o.key == m["plan"]), None)
@@ -541,9 +552,11 @@ class ThiefAI(Controller):
         danger = self._police_danger(world, a)
         if danger <= 0:
             return False
+        self._update_exposure(world, a)
+        danger *= m["exposure"]
         ab = self.cfg["abort"]
         progress = a.activity.progress if a.state == ACTING else 0.0
-        threshold = _own(a, "flee_threshold", ab["threshold"])
+        threshold = own(a, "flee_threshold", ab["threshold"])
         if a.state == ACTING and a.activity.data.get("legendary") \
                 and ab["legendary_threshold"] is not None:
             threshold = ab["legendary_threshold"]     # büyük ganimet için daha çok risk alır
@@ -634,7 +647,7 @@ class ThiefAI(Controller):
         if d_line > max_dist:
             return None
         pw = self._win_prob(world, a, o)
-        if pw < _own(a, "min_win", ac["min_win"]):
+        if pw < own(a, "min_win", ac["min_win"]):
             return None
         node = o.node if o.edge is None else o.next_node
         d = min(self._dist(world, a, node), d_line) if node is not None else d_line
