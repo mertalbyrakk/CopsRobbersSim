@@ -7,6 +7,7 @@ import pytest
 
 from sim.balance import load_world_configs
 from sim.config import load_config
+from sim.world import World
 from sim.evolve import Evolution, Individual, Runner, _match, handmade_police, handmade_thieves
 
 CFGS = load_world_configs(True)
@@ -108,6 +109,14 @@ def test_bad_config_is_rejected():
     c["thief"]["genes"]["yok"] = [0, 1]
     with pytest.raises(ValueError):
         Evolution(c, THIEVES, POLICE)
+
+
+def test_evolved_police_team_plays():
+    w = World(seed=4, personalities_cfg={**CFGS["personalities"], "police_roster": {"Evrim polisi": 5}})
+    cops = [a for a in w.agents if a.team == "police"]
+    assert len(cops) == 5 and all(a.personality.crowd_penalty > 2 for a in cops)
+    w.run(300)
+    assert sum(a.inv.arrests for a in cops) > 0
 
 
 def test_watch_roster_argument():

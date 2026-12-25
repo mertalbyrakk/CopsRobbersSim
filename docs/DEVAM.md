@@ -1,6 +1,6 @@
 # Devam notu (yeni sohbet için)
 
-Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/tasarim.md`'de, yol ağı `data/city_graph.json`'da. Önce bu dosyayı, sonra tasarım dokümanını oku. Ardından `git status` ve `.venv\Scripts\python -m pytest -q` ile mevcut durumu kontrol et; son durumda 133 test geçiyordu. Her aşamada ne yaptığını Türkçe ve kısaca açıkla, bir aşama bitince onayımı bekle.
+Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/tasarim.md`'de, yol ağı `data/city_graph.json`'da. Önce bu dosyayı, sonra tasarım dokümanını oku. Ardından `git status` ve `.venv\Scripts\python -m pytest -q` ile mevcut durumu kontrol et; son durumda 137 test geçiyordu. Her aşamada ne yaptığını Türkçe ve kısaca açıkla, bir aşama bitince onayımı bekle.
 
 ## Ortam
 - Windows, Python 3.15, pygame-ce 2.5.8 (kodda `import pygame`), venv: `.venv`, bağımlılıklar `requirements.txt`'de.
@@ -13,10 +13,10 @@ Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/t
 - Karar verme kontrolcülerde (`on_idle`, `on_tick`, `on_arrive`), kurallar dünyada. Kontrolcüler: `sim/ai_thief.py` (fayda tabanlı), `sim/ai_police.py`; test için `sim/controllers.py`.
 
 ## Dosyalar
-- `sim/`: `graph` (+`graph_check`), `pathfinding` (A*, `DistanceCache`), `agent`, `world`, `rules`, `robbery`, `inventory`, `senses`, `combat`, `economy`, `events`, `personality`, `fmt`, `balance` (paralel koşu, kadrolar), `balance_stats` (güven aralıkları), `evolve` (hırsız evrimi)
+- `sim/`: `graph` (+`graph_check`), `pathfinding` (A*, `DistanceCache`), `agent`, `world`, `rules`, `robbery`, `inventory`, `senses`, `combat`, `economy`, `events`, `personality`, `fmt`, `balance` (paralel koşu, kadrolar), `balance_stats` (güven aralıkları), `evolve` (iki taraflı evrim)
 - `render/`: `camera`, `map_view`, `agents_view` (ikonlar), `hud` (üst bar, yan panel, kart şeridi), `panel` (karakter paneli ve bilgi kutuları), `labels`, `ui`
 - `main_watch.py` (izleme modu), `main_headless.py` (çizimsiz tek maç; `--runs N --seconds S` ile varsayılan kadronun ortalamaları), `main_balance.py` (denge testi: tablo, CSV, HTML rapor)
-- `main_evolve.py`: hırsız evrimi; `reports/evrim_*/evrim.json` yazar, oyunun ayarlarını değiştirmez.
+- `main_evolve.py`: hırsız ve polis evrimi (`--fixed-police`: sadece hırsız); `reports/evrim_*/evrim.json` yazar, oyunun ayarlarını değiştirmez.
 - `tools/balance_html.py`: rapor sayfası. `reports/` git'e girmez.
 - `tools/validate_graph.py`: graf dosyası onarıldı, orijinali `data/city_graph.orig.json`
 - `tests/`: `conftest.py` testlerde rastgele test ekipmanını kapatıyor
@@ -113,8 +113,24 @@ Hiç görülmemiş 100 maç (seed 5001-5100, 30 dk), kişi başına:
 
 Kesin ders: yüksek `fear_floor` (ilk beş finalistte 0,87-1,00). `commitment` ve `flee_threshold` finalistler arasında çok farklı. Kazanç 9. nesilden sonra artmadı. Tek tohumla koşuldu.
 
+## Güce göre korku (`ai_thief.json` → `value.power_trust` = 3, kalıcı)
+Mert izlerken fark etti: level 3 silahlı hırsız 15 bin $ ile çıkışa kaçıyordu. Ölçüm: polislerden 1,5-2 kat güçlü Evrimleşmiş, taşırken dakikada 1,05 yerine 0,18 kez kaybediyor ama korkusu aynıydı. Artık dolu cep korkusu, kayıp riski ve kaçma isteği (güç oranı)^3'e bölünüyor; can da güce giriyor. Satışa giderken cep: zayıfken 14 bin $ (değişmedi), 1,5-2 katta 17 → 28 bin $, 2 kattan fazlada 19 → 49 bin $. Aynı 80 maçta dört kişilik de daha çok kazandı (+19 ile +35 bin $). Bu değişiklikten önceki denge tabloları eski ayarla ölçüldü.
+
+## İki taraflı evrim (20 nesil x 140 maç, seed 1, 11 dk)
+Polis bireyi bütün takımdır (5 polis aynı değerler), puanı takımın tutuklama geliridir. Kazanan takım `personalities.json`'da `Evrim polisi`; varsayılan kadroda yok.
+
+Görülmemiş 70'er maç (seed 8001-8070, 30 dk), eldeki polis kadrosu → 5 Evrim polisi:
+
+| Hırsızlar | Tutuklama | Polis geliri (bin $) | Hırsızların toplamı (bin $) |
+|---|---|---|---|
+| 2/2/2 + 2 Evrimleşmiş | 58 → 80 | 337 → 448 | 1.641 → 1.168 |
+| 8 yeni evrimleşmiş | 49 → 62 | 212 → 265 | 2.358 → 2.152 |
+
+- Ne öğrendiler: yığılmamak (`crowd_penalty` 3,0, üst sınırda), plandan dönmemek (`commitment` 1,97), ucuz hedefi kovalamak yerine devriye gezmek. 120 birim içinde başka polis olma oranı %62 → %43; devriye süresi %0 → %15. Bedeli: daha çok yeniliyorlar (maçta 7 → 22).
+- Bu koşunun hırsızı önceki `Evrimleşmiş`ten ölçülebilir şekilde iyi değil (+14 ± 30 ve +29 ± 34 bin $) ve biraz daha çok fikir değiştiriyor; o yüzden eklenmedi. Genleri `reports/evrim_2/evrim.json`'da. Evrim `power_trust`'ı 3 civarında bıraktı.
+
 ## Sıradaki: sayıları birlikte ayarlamak
-- Polisleri de evrimleştirmek (iki taraf birbirine karşı).
+- Karar bekleyen: 5 Evrim polisi varsayılan kadro olsun mu? Olursa Agresif ve Pusucu iyice geride kalıyor.
 - Karar bekleyen: test süresi 30 dakikaya mı çıksın, fiyatlar/ganimet mi değişsin? (Ölçüm, 10 dakikada ekonominin neredeyse hiç devreye girmediğini gösteriyor.)
 - Galeri başarısı hâlâ düşük (%14): karakolun dibinde, iyileşmeye dönen polisler de ateş ediyor.
 - `fear_floor` eldeki üç kişilikte hâlâ 0; evrim yüksek değeri doğruladı.
@@ -123,7 +139,7 @@ Kesin ders: yüksek `fear_floor` (ilk beş finalistte 0,87-1,00). `commitment` v
 ## Çalıştırma
 ```
 .venv\Scripts\python main_watch.py --warmup 300 [--select Pusucu-1]
-.venv\Scripts\python main_watch.py --thieves Evrimleşmiş=2 Güvenli=2 Agresif=2 Pusucu=2
+.venv\Scripts\python main_watch.py --thieves Evrimleşmiş=2 Güvenli=2 Agresif=2 Pusucu=2 --police "Evrim polisi=5"
 .venv\Scripts\python main_evolve.py [--generations 20] [--seed 1]
 .venv\Scripts\python main_headless.py --runs 30 [--seconds 1800]
 .venv\Scripts\python main_balance.py [--sweep agresif guvenli pusucu polis | hepsi] [--runs 100] [--no-events]

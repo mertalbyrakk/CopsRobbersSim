@@ -5,7 +5,7 @@ oranında), altında karakter kartları; sağda sabit genişlikte yan panel: se�
 sıralama, polisler, rekorlar, eventler, olay günlüğü. F11 tam ekran.
 
 Çalıştırma:  .venv\Scripts\python main_watch.py [--seed N] [--warmup SN]
-Başka kadroyla:  ... main_watch.py --thieves Evrimleşmiş=4 Güvenli=2 Pusucu=2
+Başka kadroyla:  ... main_watch.py --thieves Evrimleşmiş=4 Güvenli=2 Pusucu=2 --police "Evrim polisi=5"
 """
 from __future__ import annotations
 
@@ -263,13 +263,16 @@ def main(argv=None) -> int:
     ap.add_argument("--select", help="Bu isimdeki karakter seçili başlasın (ör. Pusucu-1)")
     ap.add_argument("--thieves", nargs="+", metavar="KİŞİLİK=SAYI",
                     help="Hırsız kadrosu (varsayılan: personalities.json -> thief_roster)")
+    ap.add_argument("--police", nargs="+", metavar="KİŞİLİK=SAYI",
+                    help='Polis kadrosu (ör. "Evrim polisi=5")')
     args = ap.parse_args(argv)
     pers = load_config("personalities")
-    if args.thieves:
-        try:
-            pers["thief_roster"] = parse_roster(args.thieves, pers["thief_types"])
-        except ValueError as e:
-            ap.error(str(e))
+    try:
+        for side, items in (("thief", args.thieves), ("police", args.police)):
+            if items:
+                pers[f"{side}_roster"] = parse_roster(items, pers[f"{side}_types"])
+    except ValueError as e:
+        ap.error(str(e))
 
     rcfg = load_config("render")
     world = World(seed=args.seed, personalities_cfg=pers)

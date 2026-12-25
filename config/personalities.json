@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Kişilik değerleri 0-1 (taslak). Yeni/karma kişilik eklemek için thief_types'a bir satır ekleyip roster'da sayısını vermek yeter. Evrimleşmiş: main_evolve.py'nin bulduğu hırsız (evolve.json ayarları, seed 1); son dört değeri (davranış) diğerlerinde ortak ayardan (ai_thief.json) gelir. Varsayılan kadroda yok.",
+  "_aciklama": "Kişilik değerleri 0-1 (taslak). Yeni/karma kişilik eklemek için thief_types'a bir satır ekleyip roster'da sayısını vermek yeter. Evrimleşmiş: main_evolve.py'nin bulduğu hırsız (evolve.json ayarları, seed 1); son dört değeri (davranış) diğerlerinde ortak ayardan (ai_thief.json) gelir. Evrim polisi: iki taraflı evrimin bulduğu polis takımı. İkisi de varsayılan kadroda yok.",
 
   "thief_types": {
     "Güvenli": { "risk_tolerance": 0.2, "aggression": 0.1, "patience": 0.5, "greed": 0.3 },
@@ -12,7 +12,8 @@
   "police_types": {
     "Kovalayan":   { "chase": 0.9, "hold_exit": 0.2, "risk_tolerance": 0.7 },
     "Çıkış tutan": { "chase": 0.3, "hold_exit": 0.9, "risk_tolerance": 0.5 },
-    "Devriye":     { "chase": 0.5, "hold_exit": 0.5, "risk_tolerance": 0.5 }
+    "Devriye":     { "chase": 0.5, "hold_exit": 0.5, "risk_tolerance": 0.5 },
+    "Evrim polisi": { "chase": 0.06, "hold_exit": 0.147, "risk_tolerance": 1.0, "commitment": 1.968, "patrol_rate": 359.6, "crowd_penalty": 3.0 }
   },
   "police_roster": { "Kovalayan": 2, "Çıkış tutan": 2, "Devriye": 1 }
 }

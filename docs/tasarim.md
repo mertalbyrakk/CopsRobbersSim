@@ -9,7 +9,7 @@ Simülasyon, farklı kişiliklerdeki 8 hırsız ile 5 polisin aynı şehirde bir
 - **İlham:** ROB RUN. Harita ve kurallar ona benzetilir ama görsel tasarım tamamen özgündür: koyu zemin, holografik turkuaz tonlar, 2D kuşbakışı çizim.
 - **İzleme modu (süresiz):** Simülasyon canlı izlenir. Sağda sıralama listesi ve rekorlar (“level 3’e ilk ulaşan” gibi) görünür, eventler elle tetiklenebilir.
 - **Denge testi modu (10 dakika):** Çizimsiz ve hızlı. Aynı kadro farklı seedlerle yüzlerce kez oynatılır, sonuçlar güven aralıklı tablo olur.
-- **Yaklaşım:** Önce kural tabanlı (fayda tabanlı) kişilikler. Öğrenme (evrim) sonraki aşamada eklenir; evrim kişilik değerlerini ve dört davranış değerini (plana bağlılık, kaçma eşiği, saldırı için en az kazanma ihtimali, korku tabanı) değiştirir.
+- **Yaklaşım:** Önce kural tabanlı (fayda tabanlı) kişilikler. Öğrenme (evrim) sonraki aşamada eklenir; evrim kişilik değerlerini ve davranış değerlerini değiştirir (hırsızda plana bağlılık, kaçma eşiği, saldırı için en az kazanma ihtimali, korku tabanı, gücüne güvenme; poliste plana bağlılık, devriye isteği, yığılmama). Polislerden güçlü ve sağlıklı hırsız cebindeki paradan daha az korkar.
 
 Bu dokümandaki bütün sayılar **başlangıç taslağıdır**. Simülasyon çalıştırılarak ayarlanacak ve hepsi config dosyasından değiştirilebilir olacak.
 
