@@ -17,6 +17,7 @@
     "guvenli": { "title": "Güvenli sayısı", "vary": "Güvenli", "counts": [1, 2, 3, 4, 5, 6], "rest": ["Agresif", "Pusucu"] },
     "pusucu":  { "title": "Pusucu sayısı",  "vary": "Pusucu",  "counts": [1, 2, 3, 4, 5, 6], "rest": ["Güvenli", "Agresif"] },
     "polis":   { "title": "Polis kadrosu", "police_rosters": [
+      { "Evrim polisi": 5 },
       { "Kovalayan": 2, "Çıkış tutan": 2, "Devriye": 1 },
       { "Kovalayan": 3, "Çıkış tutan": 2 },
       { "Kovalayan": 5 }

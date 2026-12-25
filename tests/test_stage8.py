@@ -314,6 +314,6 @@ def test_command_line_writes_report(tmp_path, capsys):
     assert {p.name for p in tmp_path.iterdir()} == {"maclar.csv", "ozet.csv", "rapor.html",
                                                      "ayarlar.json"}
     csv = (tmp_path / "maclar.csv").read_text(encoding="utf-8-sig").splitlines()
-    assert len(csv) == 1 + 3 * 2 * 13
+    assert len(csv) == 1 + 4 * 2 * 13
     html = (tmp_path / "rapor.html").read_text(encoding="utf-8")
     assert "<svg" in html and "http" not in html and not re.search(r"\bnan\b", html)

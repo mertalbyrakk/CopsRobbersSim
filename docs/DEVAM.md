@@ -117,7 +117,7 @@ Kesin ders: yüksek `fear_floor` (ilk beş finalistte 0,87-1,00). `commitment` v
 Mert izlerken fark etti: level 3 silahlı hırsız 15 bin $ ile çıkışa kaçıyordu. Ölçüm: polislerden 1,5-2 kat güçlü Evrimleşmiş, taşırken dakikada 1,05 yerine 0,18 kez kaybediyor ama korkusu aynıydı. Artık dolu cep korkusu, kayıp riski ve kaçma isteği (güç oranı)^3'e bölünüyor; can da güce giriyor. Satışa giderken cep: zayıfken 14 bin $ (değişmedi), 1,5-2 katta 17 → 28 bin $, 2 kattan fazlada 19 → 49 bin $. Aynı 80 maçta dört kişilik de daha çok kazandı (+19 ile +35 bin $). Bu değişiklikten önceki denge tabloları eski ayarla ölçüldü.
 
 ## İki taraflı evrim (20 nesil x 140 maç, seed 1, 11 dk)
-Polis bireyi bütün takımdır (5 polis aynı değerler), puanı takımın tutuklama geliridir. Kazanan takım `personalities.json`'da `Evrim polisi`; varsayılan kadroda yok.
+Polis bireyi bütün takımdır (5 polis aynı değerler), puanı takımın tutuklama geliridir. Kazanan takım `personalities.json`'da `Evrim polisi`; **varsayılan polis kadrosu 5 Evrim polisi** (Mert onayladı).
 
 Görülmemiş 70'er maç (seed 8001-8070, 30 dk), eldeki polis kadrosu → 5 Evrim polisi:
 
@@ -127,10 +127,12 @@ Görülmemiş 70'er maç (seed 8001-8070, 30 dk), eldeki polis kadrosu → 5 Evr
 | 8 yeni evrimleşmiş | 49 → 62 | 212 → 265 | 2.358 → 2.152 |
 
 - Ne öğrendiler: yığılmamak (`crowd_penalty` 3,0, üst sınırda), plandan dönmemek (`commitment` 1,97), ucuz hedefi kovalamak yerine devriye gezmek. 120 birim içinde başka polis olma oranı %62 → %43; devriye süresi %0 → %15. Bedeli: daha çok yeniliyorlar (maçta 7 → 22).
+- Varsayılan hırsız kadrosuyla (3/3/2) eski → yeni varsayılan polis, 80 maç (seed 9201-9280): Güvenli 192 → 126, Agresif 110 → 64, Pusucu 181 → 106 bin $; level 2'ye ulaşan Güvenli %85 → %56; banka denemesi 53 → 9. Bu nottaki daha eski tablolar eski polis kadrosuyla ölçüldü.
 - Bu koşunun hırsızı önceki `Evrimleşmiş`ten ölçülebilir şekilde iyi değil (+14 ± 30 ve +29 ± 34 bin $) ve biraz daha çok fikir değiştiriyor; o yüzden eklenmedi. Genleri `reports/evrim_2/evrim.json`'da. Evrim `power_trust`'ı 3 civarında bıraktı.
 
 ## Sıradaki: sayıları birlikte ayarlamak
-- Karar bekleyen: 5 Evrim polisi varsayılan kadro olsun mu? Olursa Agresif ve Pusucu iyice geride kalıyor.
+- Öğrenmiş polislere karşı varsayılan hırsızlar (3/3/2) hâlâ öğrenmemiş. Karar bekleyen: `Evrimleşmiş` hırsız da varsayılan kadroya girsin mi?
+- Banka/galeri yine çok az denenen iş oldu (hırsızlar güçlenemiyor); aşağıdaki galeri maddesiyle birlikte bakılmalı.
 - Karar bekleyen: test süresi 30 dakikaya mı çıksın, fiyatlar/ganimet mi değişsin? (Ölçüm, 10 dakikada ekonominin neredeyse hiç devreye girmediğini gösteriyor.)
 - Galeri başarısı hâlâ düşük (%14): karakolun dibinde, iyileşmeye dönen polisler de ateş ediyor.
 - `fear_floor` eldeki üç kişilikte hâlâ 0; evrim yüksek değeri doğruladı.

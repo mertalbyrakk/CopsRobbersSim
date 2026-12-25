@@ -189,11 +189,14 @@ Puan = beklenen kazanç, risk (yakındaki polis ve hırsızlar, duyulan sesler),
 
 **Kişilik değerleri (0–1, taslak)**
 
-| Kişilik | Kovalama isteği | Çıkış tutma isteği | Risk toleransı | Varsayılan kadro |
-| --- | --- | --- | --- | --- |
-| Kovalayan | 0,9 | 0,2 | 0,7 | 2 |
-| Çıkış tutan | 0,3 | 0,9 | 0,5 | 2 |
-| Devriye | 0,5 | 0,5 | 0,5 | 1 |
+| Kişilik | Kovalama isteği | Çıkış tutma isteği | Risk toleransı | Varsayılan kadro | Eski kadro |
+| --- | --- | --- | --- | --- | --- |
+| Evrim polisi | 0,06 | 0,15 | 1,0 | 5 | – |
+| Kovalayan | 0,9 | 0,2 | 0,7 | – | 2 |
+| Çıkış tutan | 0,3 | 0,9 | 0,5 | – | 2 |
+| Devriye | 0,5 | 0,5 | 0,5 | – | 1 |
+
+Evrim polisi iki taraflı evrimden geldi; ayrıca yığılmamayı, plandan dönmemeyi ve devriye gezmeyi öğrendi.
 
 - **Telsiz:** Polisler alarm ve hırsız konumu bilgisini birbirine iletir. Kovalanan hırsız köprüye yönelirse en yakın polis köprüye gidip önünü keser. Köprüler sadece bu anlık hamle için kullanılır, orada sürekli beklenmez.
 - **Çıkış kampı riski:** Çıkışa gelen her hırsız doludur, bu yüzden çıkışta bekleyen polis çok verimli olabilir. Öte yandan iki çıkışı tutan 2 polis şehirdeki devriyeyi ve alarmlara yetişmeyi zayıflatır, güvenli hırsız da bundan faydalanır. Denge testinde “2 Çıkış tutan + 3 Kovalayan” ile “5 Kovalayan” gibi kadrolar karşılaştırılır. Çıkış kampı her şeyi yenerse kural eklenir: çıkışta aynı anda en fazla 1 polis bekleyebilir ya da bekleyen polisin kazancı azalır.

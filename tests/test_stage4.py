@@ -20,10 +20,12 @@ class Idle(Controller):
         agent.wait_for(1e9)
 
 
-def arena(thief_ctrl=None, police_ctrl=None, combat_cfg=None):
+def arena(thief_ctrl=None, police_ctrl=None, combat_cfg=None, police=None):
     """Herkes hareketsiz ve haritadan uzakta; testte istediklerimizi sahneye alırız."""
+    pers = load_config("personalities")
+    pers["police_roster"] = police or pers["police_roster"]
     w = World(seed=3, controllers={THIEF: thief_ctrl or Idle(), POLICE: police_ctrl or Idle()},
-              combat_cfg=combat_cfg)
+              combat_cfg=combat_cfg, personalities_cfg=pers)
     for a in w.agents:
         a.go_out(1e9)
     return w
@@ -197,7 +199,7 @@ def test_police_respond_to_alarm():
 
 
 def test_exit_holder_goes_to_exit():
-    w = arena(police_ctrl=PoliceAI())
+    w = arena(police_ctrl=PoliceAI(), police={"Çıkış tutan": 2})
     h = next(a for a in w.agents if a.team == POLICE and a.personality.type_name == "Çıkış tutan")
     h.place_at(w.graph, w.graph.venue_by_name["Karakol"].node)
     h.state = IDLE
