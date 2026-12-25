@@ -34,8 +34,8 @@ The in-game interface is in Turkish.
 Developed and tested with Python 3.15 on Windows 11.
 
 ```
-git clone https://github.com/OWNER/cops-and-robbers-ai-sim.git
-cd cops-and-robbers-ai-sim
+git clone https://github.com/mertalbyrakk/CopsRobbersSim.git
+cd CopsRobbersSim
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 ```
