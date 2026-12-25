@@ -4,6 +4,9 @@ Ekran: üstte butonlar (duraklat, hız, eventler, görünüm); solda harita (gö
 oranında), altında karakter kartları; sağda sabit genişlikte yan panel: seçili karakter,
 sıralama, polisler, rekorlar, eventler, olay günlüğü. F11 tam ekran.
 
+Açılınca önce kadro ekranı gelir (render/setup.py); üst bardaki "Kadro" butonu oraya döner.
+Kadro, --warmup ya da --select verilirse maç doğrudan başlar.
+
 Çalıştırma:  .venv\Scripts\python main_watch.py [--seed N] [--warmup SN]
 Başka kadroyla:  ... main_watch.py --thieves Evrimleşmiş=4 Güvenli=2 Pusucu=2 --police "Evrim polisi=5"
 """
@@ -11,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import random
 import sys
 from pathlib import Path
 
@@ -21,6 +25,7 @@ from render.camera import Camera
 from render.hud import CardStrip, Layout, Sidebar, Theme, Toolbar
 from render.map_view import MapView
 from render.panel import CharacterPanel
+from render.setup import SetupScreen
 from render.ui import UI
 from sim.config import load_config, resolve
 from sim.world import World
@@ -57,6 +62,7 @@ class WatchApp:
         self.selected_agent = None
         self.selected_venue = None
         self.running = True
+        self.to_setup = False               # kadro ekranına dönülsün mü
         self._drag_start = self._last_mouse = None
         self._dragging = False
         self._acc = 0.0
@@ -81,6 +87,9 @@ class WatchApp:
     def _toggle(self, attr):
         setattr(self, attr, not getattr(self, attr))
 
+    def _open_setup(self):
+        self.to_setup, self.running = True, False
+
     def _speed(self, d):
         self.speed_i = max(0, min(len(self.speeds) - 1, self.speed_i + d))
 
@@ -89,6 +98,8 @@ class WatchApp:
         bridge_left = ev.remaining("bridge_closed")
         off = sum(1 for a in self.world.agents if a.state == "off_duty")
         return [
+            ("setup", "Kadro", self._open_setup, False, True),
+            None,
             ("pause", "Devam" if self.paused else "Duraklat", lambda: self._toggle("paused"), self.paused, True),
             ("slower", " − ", lambda: self._speed(-1), False, self.speed_i > 0),
             ("speed", f"Hız x{self.speeds[self.speed_i]:g}", lambda: None, False, True),
@@ -254,6 +265,39 @@ def parse_roster(items: list[str], types) -> dict[str, int]:
     return out
 
 
+def run_setup(screen_fps: int, screen_of, setup: SetupScreen, fullscreen_key: int) -> str:
+    clock = pygame.time.Clock()
+    while setup.result is None:
+        clock.tick(screen_fps)
+        for ev in pygame.event.get():
+            if ev.type == pygame.KEYDOWN and ev.key == fullscreen_key:
+                pygame.display.toggle_fullscreen()
+            else:
+                setup.handle(ev)
+            if setup.result is not None:
+                break
+        setup.draw(screen_of())
+        pygame.display.flip()
+    return setup.result
+
+
+def run_match(app: WatchApp, fps: int, screenshot: str | None = None) -> None:
+    frames = 0
+    app.running, app.to_setup = True, False
+    app.clock.tick()                            # kadro ekranında geçen süre sayılmasın
+    while app.running:
+        frame_dt = app.clock.tick(fps) / 1000.0
+        for ev in pygame.event.get():
+            app.handle(ev)
+        app.update(frame_dt)
+        app.draw()
+        pygame.display.flip()
+        frames += 1
+        if screenshot and frames >= fps * 3:
+            pygame.image.save(app.screen, screenshot)
+            app.running = False
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=None)
@@ -266,7 +310,7 @@ def main(argv=None) -> int:
     ap.add_argument("--police", nargs="+", metavar="KİŞİLİK=SAYI",
                     help='Polis kadrosu (ör. "Evrim polisi=5")')
     args = ap.parse_args(argv)
-    pers = load_config("personalities")
+    pers, default_pers = load_config("personalities"), load_config("personalities")
     try:
         for side, items in (("thief", args.thieves), ("police", args.police)):
             if items:
@@ -275,15 +319,22 @@ def main(argv=None) -> int:
         ap.error(str(e))
 
     rcfg = load_config("render")
-    world = World(seed=args.seed, personalities_cfg=pers)
-    if args.warmup:
-        world.run(args.warmup)
+
+    def new_app(seed, warmup=0.0, select=None) -> WatchApp:
+        world = World(seed=seed, personalities_cfg=pers)
+        if warmup:
+            world.run(warmup)
+        pygame.display.set_caption(f"{wcfg['title']}  (maç {world.seed})")
+        app = WatchApp(rcfg, world, pygame.display.get_surface(), show_graph=args.graph)
+        if select:
+            app.select(next(a.id for a in world.agents if a.name == select))
+        return app
 
     wcfg = rcfg["window"]
     if wcfg.get("dpi_aware", True):
         make_dpi_aware()
     pygame.init()
-    screen = pygame.display.set_mode((wcfg["width"], wcfg["height"]), pygame.RESIZABLE)
+    pygame.display.set_mode((wcfg["width"], wcfg["height"]), pygame.RESIZABLE)
     pygame.display.set_caption(wcfg["title"])
     if wcfg.get("maximize") and not args.screenshot:
         import warnings
@@ -293,22 +344,24 @@ def main(argv=None) -> int:
                 pygame.Window.from_display_module().maximize()
         except Exception:
             pass
-    app = WatchApp(rcfg, world, screen, show_graph=args.graph)
-    if args.select:
-        app.select(next(a.id for a in world.agents if a.name == args.select))
-    frames = 0
-    shot_after = int(wcfg["fps"] * 3) if args.screenshot else None
-    while app.running:
-        frame_dt = app.clock.tick(wcfg["fps"]) / 1000.0
-        for ev in pygame.event.get():
-            app.handle(ev)
-        app.update(frame_dt)
-        app.draw()
-        pygame.display.flip()
-        frames += 1
-        if shot_after is not None and frames >= shot_after:
-            pygame.image.save(screen, args.screenshot)
-            app.running = False
+    app = None
+    if args.thieves or args.police or args.warmup or args.select or args.screenshot:
+        app = new_app(args.seed, args.warmup, args.select)
+        run_match(app, wcfg["fps"], args.screenshot)
+    while app is None or app.to_setup:
+        setup = SetupScreen(rcfg, default_pers, can_resume=app is not None)
+        setup.set_counts({"thief": pers["thief_roster"], "police": pers["police_roster"]})
+        result = run_setup(wcfg["fps"], pygame.display.get_surface, setup,
+                           pygame.key.key_code(rcfg["keys"]["fullscreen"]))
+        if result == "quit":
+            break
+        if result == "start":
+            pers = {**pers, "thief_roster": setup.roster("thief"), "police_roster": setup.roster("police")}
+            # --seed verilmediyse her maç farklı; numarası pencere başlığında yazar
+            app = new_app(random.randrange(1, 100000) if args.seed is None else args.seed)
+        else:
+            app.resize(*pygame.display.get_surface().get_size())
+        run_match(app, wcfg["fps"])
     pygame.quit()
     return 0
 

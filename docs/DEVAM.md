@@ -1,6 +1,6 @@
 # Devam notu (yeni sohbet için)
 
-Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/tasarim.md`'de, yol ağı `data/city_graph.json`'da. Önce bu dosyayı, sonra tasarım dokümanını oku. Ardından `git status` ve `.venv\Scripts\python -m pytest -q` ile mevcut durumu kontrol et; son durumda 137 test geçiyordu. Her aşamada ne yaptığını Türkçe ve kısaca açıkla, bir aşama bitince onayımı bekle.
+Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/tasarim.md`'de, yol ağı `data/city_graph.json`'da. Önce bu dosyayı, sonra tasarım dokümanını oku. Ardından `git status` ve `.venv\Scripts\python -m pytest -q` ile mevcut durumu kontrol et; son durumda 141 test geçiyordu. Her aşamada ne yaptığını Türkçe ve kısaca açıkla, bir aşama bitince onayımı bekle.
 
 ## Ortam
 - Windows, Python 3.15, pygame-ce 2.5.8 (kodda `import pygame`), venv: `.venv`, bağımlılıklar `requirements.txt`'de.
@@ -14,7 +14,7 @@ Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/t
 
 ## Dosyalar
 - `sim/`: `graph` (+`graph_check`), `pathfinding` (A*, `DistanceCache`), `agent`, `world`, `rules`, `robbery`, `inventory`, `senses`, `combat`, `economy`, `events`, `personality`, `fmt`, `balance` (paralel koşu, kadrolar), `balance_stats` (güven aralıkları), `evolve` (iki taraflı evrim)
-- `render/`: `camera`, `map_view`, `agents_view` (ikonlar), `hud` (üst bar, yan panel, kart şeridi), `panel` (karakter paneli ve bilgi kutuları), `labels`, `ui`
+- `render/`: `camera`, `map_view`, `agents_view` (ikonlar), `hud` (üst bar, yan panel, kart şeridi), `panel` (karakter paneli ve bilgi kutuları), `labels`, `ui`, `setup` (maç öncesi kadro ekranı)
 - `main_watch.py` (izleme modu), `main_headless.py` (çizimsiz tek maç; `--runs N --seconds S` ile varsayılan kadronun ortalamaları), `main_balance.py` (denge testi: tablo, CSV, HTML rapor)
 - `main_evolve.py`: hırsız ve polis evrimi (`--fixed-police`: sadece hırsız); `reports/evrim_*/evrim.json` yazar, oyunun ayarlarını değiştirmez.
 - `tools/balance_html.py`: rapor sayfası. `reports/` git'e girmez.
@@ -36,6 +36,7 @@ Polis-hırsız kişilik simülasyonu üzerinde çalışıyoruz. Kurallar `docs/t
 - Karakter ikonları ve halka renginde rota.
 - Eşya ikonları; boş slot soluk görünür.
 - 1920x1200 düzeni.
+- Kadro ekranı: `main_watch.py` açılınca her kişilikten kaç kişi oynayacağı seçilir (en fazla 8 hırsız, 5 polis: `render.json` → `setup`). Üst bardaki "Kadro" butonu geri döner; süren maça dönülebilir. Buradan başlatılan her maçın seed'i rastgeledir ve pencere başlığında yazar (`--seed` verilirse o kullanılır). `--thieves`, `--police`, `--warmup`, `--select` verilirse ekran atlanır.
 - Hız rastgeleliği kaldırıldı: hız sadece araba seviyesi ve tarafa bağlı (`sim.json` → `movement.car_speed`; 1,00 = 80 birim/sn).
 - Canlı karakter paneli: son 5 olay ve eşya bilgi kutuları.
 

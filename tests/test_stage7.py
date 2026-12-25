@@ -97,6 +97,103 @@ def app():
     pygame.quit()
 
 
+# --- kadro ekranı ----------------------------------------------------------
+@pytest.fixture
+def setup():
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    import pygame
+    from render.setup import SetupScreen
+    pygame.init()
+    screen = pygame.display.set_mode((1920, 1200))
+    s = SetupScreen(load_config("render"), load_config("personalities"))
+    s.draw(screen)
+
+    def press(key):
+        s.click(next(b for b in s.buttons if b.key == key).rect.center)
+        s.draw(screen)
+    s.press = press
+    yield s
+    pygame.quit()
+
+
+def test_setup_picks_three_thieves_and_two_police(setup):
+    assert setup.roster("thief") == load_config("personalities")["thief_roster"]
+    for name, n in list(setup.roster("thief").items()):
+        for _ in range(n + 1):                      # fazladan basmak eksiye düşürmez
+            setup.press(f"-{name}")
+    assert not setup.ready
+    setup.press("start")
+    assert setup.result is None                     # hırsızsız başlamaz
+    for name in ("Agresif", "Evrimleşmiş", "Evrimleşmiş"):
+        setup.press(f"+{name}")
+    for _ in range(3):
+        setup.press("-Evrim polisi")
+    setup.press("start")
+    assert setup.result == "start"
+    assert setup.roster("thief") == {"Agresif": 1, "Evrimleşmiş": 2}
+    assert setup.roster("police") == {"Evrim polisi": 2}
+
+
+def test_setup_limits_and_default(setup):
+    before = setup.roster("thief")
+    setup.press("+Güvenli")                         # 8 / 8 dolu
+    assert setup.roster("thief") == before
+    setup.press("-Agresif")
+    setup.press("+Güvenli")
+    assert setup.total("thief") == 8 and setup.roster("thief") != before
+    setup.press("default")
+    assert setup.roster("thief") == before
+
+
+def test_setup_leads_to_match_and_back(monkeypatch):
+    """Kadro ekranı -> maç -> "Kadro" butonu -> aynı maça dönüş -> yeni maç -> çıkış."""
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    import main_watch
+    steps, worlds = [], []
+
+    def fake_setup(fps, screen_of, setup, key):
+        steps.append((setup.can_resume, setup.roster("thief")))
+        setup.set_counts({"thief": {"Pusucu": 3}, "police": {"Kovalayan": 2}})
+        return ["start", "resume", "start"][len(steps) - 1]
+
+    def fake_match(app, fps, screenshot=None):
+        app.draw()
+        worlds.append(app.world)
+        app.to_setup = False
+        if len(worlds) < 3:
+            app.click(_button(app, "setup").rect.center)
+            assert not app.running
+    monkeypatch.setattr(main_watch, "run_setup", fake_setup)
+    monkeypatch.setattr(main_watch, "run_match", fake_match)
+    assert main_watch.main([]) == 0
+    assert [s[0] for s in steps] == [False, True, True] and steps[1][1] == {"Pusucu": 3}
+    assert worlds[0] is worlds[1] and worlds[2] is not worlds[0]
+    assert [a.name for a in worlds[0].agents] == ["Pusucu-1", "Pusucu-2", "Pusucu-3",
+                                                  "Kovalayan-1", "Kovalayan-2"]
+
+
+def test_real_loops_run(monkeypatch):
+    """Gerçek döngüler: Enter ile başlar, birkaç kare sonra pencere kapatılır."""
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    import pygame
+    import main_watch
+    frames = []
+
+    def post_enter(self, surf, original=main_watch.SetupScreen.draw):
+        original(self, surf)
+        pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN))
+
+    def few_frames(self, dt, original=main_watch.WatchApp.update):
+        original(self, dt)
+        frames.append(self.world.time)
+        if len(frames) == 5:
+            pygame.event.post(pygame.event.Event(pygame.QUIT))
+    monkeypatch.setattr(main_watch.SetupScreen, "draw", post_enter)
+    monkeypatch.setattr(main_watch.WatchApp, "update", few_frames)
+    assert main_watch.main([]) == 0
+    assert 5 <= len(frames) < 10 and frames[-1] < 2
+
+
 def _button(app, key):
     return next(b for b in app.toolbar.buttons if b.key == key)
 

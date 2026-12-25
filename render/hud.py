@@ -87,6 +87,17 @@ class Button:
     tooltip: str = ""
 
 
+def draw_button(surf: pygame.Surface, t: Theme, b: Button, font: pygame.font.Font) -> bool:
+    """Butonu çizer; fare üstündeyse True döner."""
+    hov = b.rect.collidepoint(pygame.mouse.get_pos()) and b.enabled
+    col = t.btn_on if b.active else (t.btn_hover if hov else t.btn)
+    pygame.draw.rect(surf, col, b.rect, border_radius=6)
+    pygame.draw.rect(surf, t.accent if b.active else t.border, b.rect, 1, border_radius=6)
+    txt = font.render(b.label, True, t.text if b.enabled else t.dim)
+    surf.blit(txt, txt.get_rect(center=b.rect.center))
+    return hov
+
+
 class Toolbar:
     def __init__(self, theme: Theme):
         self.t = theme
@@ -110,17 +121,10 @@ class Toolbar:
     def draw(self, surf: pygame.Surface, rect: pygame.Rect, right_text: str) -> None:
         pygame.draw.rect(surf, self.t.panel, rect)
         pygame.draw.line(surf, self.t.border, rect.bottomleft, rect.bottomright)
-        mouse = pygame.mouse.get_pos()
         self.hover = None
         for b in self.buttons:
-            hov = b.rect.collidepoint(mouse) and b.enabled
-            if hov:
+            if draw_button(surf, self.t, b, self.t.f):
                 self.hover = b.key
-            col = self.t.btn_on if b.active else (self.t.btn_hover if hov else self.t.btn)
-            pygame.draw.rect(surf, col, b.rect, border_radius=6)
-            pygame.draw.rect(surf, self.t.accent if b.active else self.t.border, b.rect, 1, border_radius=6)
-            txt = self.t.f.render(b.label, True, self.t.text if b.enabled else self.t.dim)
-            surf.blit(txt, txt.get_rect(center=b.rect.center))
         rt = self.t.f_bold.render(right_text, True, self.t.accent)
         surf.blit(rt, rt.get_rect(midright=(rect.right - 12, rect.centery)))
 

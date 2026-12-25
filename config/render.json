@@ -27,6 +27,14 @@
     }
   },
 
+  "setup": {
+    "_aciklama": "Maç öncesi kadro ekranı. Sınırlar ikon renklerinin sayısı kadardır (icons.*_colors): fazlasında iki karakter aynı renkte olur",
+    "thief_max": 8,
+    "police_max": 5,
+    "title_font": 32,
+    "font": 20
+  },
+
   "background": {
     "path": "assets/map_bg.png",
     "scale": 1.3128205128205128,

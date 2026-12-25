@@ -2,18 +2,18 @@
   "_aciklama": "Kişilik değerleri 0-1 (taslak). Yeni/karma kişilik eklemek için thief_types'a bir satır ekleyip roster'da sayısını vermek yeter. Evrimleşmiş: main_evolve.py'nin bulduğu hırsız (evolve.json ayarları, seed 1); son dört değeri (davranış) diğerlerinde ortak ayardan (ai_thief.json) gelir. Evrim polisi: iki taraflı evrimin bulduğu polis takımı. Varsayılan polis kadrosu odur; Evrimleşmiş hırsız varsayılan kadroda yok.",
 
   "thief_types": {
-    "Güvenli": { "risk_tolerance": 0.2, "aggression": 0.1, "patience": 0.5, "greed": 0.3 },
-    "Agresif": { "risk_tolerance": 0.8, "aggression": 0.9, "patience": 0.2, "greed": 0.8 },
-    "Pusucu":  { "risk_tolerance": 0.5, "aggression": 0.6, "patience": 0.9, "greed": 0.5 },
-    "Evrimleşmiş": { "risk_tolerance": 0.938, "aggression": 0.462, "patience": 0.245, "greed": 0.806, "commitment": 0.367, "flee_threshold": 0.103, "min_win": 0.385, "fear_floor": 0.975 }
+    "Güvenli": { "tanim": "Riskten kaçar, parasını sık sık güvene alır", "risk_tolerance": 0.2, "aggression": 0.1, "patience": 0.5, "greed": 0.3 },
+    "Agresif": { "tanim": "Çok saldırır, öldürdüğünün ganimetini alır", "risk_tolerance": 0.8, "aggression": 0.9, "patience": 0.2, "greed": 0.8 },
+    "Pusucu":  { "tanim": "Sabırlıdır, gizlenip pusu kurar", "risk_tolerance": 0.5, "aggression": 0.6, "patience": 0.9, "greed": 0.5 },
+    "Evrimleşmiş": { "tanim": "Evrimle öğrendi: cesur toplar, güçsüzken erken kaçar", "risk_tolerance": 0.938, "aggression": 0.462, "patience": 0.245, "greed": 0.806, "commitment": 0.367, "flee_threshold": 0.103, "min_win": 0.385, "fear_floor": 0.975 }
   },
   "thief_roster": { "Güvenli": 3, "Agresif": 3, "Pusucu": 2 },
 
   "police_types": {
-    "Kovalayan":   { "chase": 0.9, "hold_exit": 0.2, "risk_tolerance": 0.7 },
-    "Çıkış tutan": { "chase": 0.3, "hold_exit": 0.9, "risk_tolerance": 0.5 },
-    "Devriye":     { "chase": 0.5, "hold_exit": 0.5, "risk_tolerance": 0.5 },
-    "Evrim polisi": { "chase": 0.06, "hold_exit": 0.147, "risk_tolerance": 1.0, "commitment": 1.968, "patrol_rate": 359.6, "crowd_penalty": 3.0 }
+    "Kovalayan":   { "tanim": "Hırsızların peşinden koşmayı sever", "chase": 0.9, "hold_exit": 0.2, "risk_tolerance": 0.7 },
+    "Çıkış tutan": { "tanim": "Çıkışları tutmaya daha yatkındır", "chase": 0.3, "hold_exit": 0.9, "risk_tolerance": 0.5 },
+    "Devriye":     { "tanim": "Kovalama ve çıkış tutma arasında dengeli", "chase": 0.5, "hold_exit": 0.5, "risk_tolerance": 0.5 },
+    "Evrim polisi": { "tanim": "Evrimle öğrendi: dağılır, devriye gezer, hedefini bırakmaz", "chase": 0.06, "hold_exit": 0.147, "risk_tolerance": 1.0, "commitment": 1.968, "patrol_rate": 359.6, "crowd_penalty": 3.0 }
   },
   "police_roster": { "Evrim polisi": 5 }
 }
