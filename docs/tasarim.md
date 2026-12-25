@@ -1,6 +1,6 @@
 # Polis-Hırsız Kişilik Simülasyonu — Tasarım Dokümanı
 
-Dec 21, 2026 · @Mert
+21 Aralık 2026 · Mert Albayrak
 
 ## Genel bakış
 
@@ -30,7 +30,7 @@ Polise yakalanan 15 saniye hapis yatar, rakip hırsıza ölen silahını ve zır
 - **Darboğazlar:** Üst köprü ve orta ada. Polisler buraları sürekli tutmaz; sadece kovalamada kaçan hırsızın önünü kesmek için kullanır. Asıl tutulan yerler iki çıkıştır.
 - **Orta ada:** Sadece karakol ve sanat galerisi var. Otoyoldan geçen herkes karakolun dibinden geçer, bu yüzden hırsızların üst köprüyü tercih etmesi beklenir.
 - **Çıkışlar:** Haritanın iki zıt ucunda. Bu yüzden hırsız bazen şehri boydan boya geçmek zorunda kalır.
-- **Sadeleştirme:** ROB RUN’daki 5 villa 3 villa olarak modellenir. Bu şema sadeleştirilmiştir; kesin yerleşim ve yol bağlantıları city\_graph.json dosyasındadır (105 nokta, 142 yol parçası, 3 köprü, 2 çıkış).
+- **Sadeleştirme:** ROB RUN’daki 5 villa 3 villa olarak modellenir. Bu şema sadeleştirilmiştir; kesin yerleşim ve yol bağlantıları `data/city_graph.json` dosyasındadır (105 nokta, 142 yol parçası, 3 köprü, 2 çıkış).
 
 **Mekan girişleri**
 
@@ -41,7 +41,7 @@ Mekanlar yolun dışındadır ve yola kısa giriş yollarıyla bağlanır. Çok 
 | Mücevherci | 4 | Kuzey, güney, doğu, batı |
 | Satış 3 | 4 | Kuzey, güney, doğu, batı |
 | Striptiz kulübü | 3 | Üst yol, sol yol, alt otoyol |
-| Burger King | 3 | Üst, sol, alt |
+| Burgerci | 3 | Üst, sol, alt |
 | Satış 4 | 3 | Üst, sağ, alt |
 | Pansiyon | 2 | Doğudaki yol, alt otoyol |
 | Eczane | 2 | Doğudaki yol, sol üst çapraz (dörtgen kavşak) |
@@ -76,7 +76,7 @@ Uzun süren soygun daha çok ganimet verir; otel en uzun ve en kazançlı küç�
 | Eczane | Sol | 10 | 3.000 | %10 | 10 | 5.500 | %6 |
 | Benzinlik | Sağ | 10 | 3.000 | %10 | 10 | 5.500 | %6 |
 | Kafe | Sol | 8 | 2.000 | %10 | 10 | 4.000 | %5 |
-| Burger King | Sağ | 8 | 2.000 | %10 | 10 | 4.000 | %5 |
+| Burgerci | Sağ | 8 | 2.000 | %10 | 10 | 4.000 | %5 |
 | Merkez bankası | Sağ | 70 | 120.000 | — | — | — | — |
 | Sanat galerisi | Orta | 30 | 60.000 | — | — | — | — |
 

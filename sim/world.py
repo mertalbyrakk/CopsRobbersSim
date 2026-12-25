@@ -86,7 +86,7 @@ class World:
 
     # --- kurulum --------------------------------------------------------
     def _spawn_agents(self) -> None:
-        ac, mv = self.cfg["agents"], self.cfg["movement"]
+        ac = self.cfg["agents"]
         police_start = self.graph.venue_by_name.get(ac.get("police_start_at") or "")
         roster = thief_roster(self.personalities_cfg)
         counters: Counter = Counter()
@@ -94,7 +94,7 @@ class World:
         gear_rng = random.Random(self.seed * 7919 + 1)   # ayrı RNG: kadroyu/başlangıcı değiştirmez
         te = self.cfg.get("test_equipment", {})
 
-        def add(team, name, mult, start, personality=None):
+        def add(team, name, start, personality):
             a = Agent(len(self.agents), team, name, 0.0, start)
             a.personality = personality
             if te.get("random"):
@@ -113,14 +113,13 @@ class World:
 
         for pers in roster:
             counters[pers.type_name] += 1
-            add(THIEF, f"{pers.type_name}-{counters[pers.type_name]}", None,
+            add(THIEF, f"{pers.type_name}-{counters[pers.type_name]}",
                 self.rng.choice(self.target_nodes), pers)
         pcount: Counter = Counter()
         for pers in police_roster(self.personalities_cfg):
             pcount[pers.type_name] += 1
             start = police_start.node if police_start else self.rng.choice(self.target_nodes)
-            add(POLICE, f"{pers.type_name}-{pcount[pers.type_name]}", None,
-                start, pers)
+            add(POLICE, f"{pers.type_name}-{pcount[pers.type_name]}", start, pers)
 
     def apply_car(self, a: Agent) -> None:
         """Hız sadece araba seviyesine ve tarafa bağlıdır (araba değişince tekrar çağrılır)."""

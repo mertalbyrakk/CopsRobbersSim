@@ -16,7 +16,7 @@
     "Eczane":          { "rob_sec": 10, "loot": 3000,  "rare_key_p": 0.10, "vault_sec": 10, "vault_cash": 5500,  "vault_legendary_p": 0.06 },
     "Benzinlik":       { "rob_sec": 10, "loot": 3000,  "rare_key_p": 0.10, "vault_sec": 10, "vault_cash": 5500,  "vault_legendary_p": 0.06 },
     "Kafe":            { "rob_sec": 8,  "loot": 2000,  "rare_key_p": 0.10, "vault_sec": 10, "vault_cash": 4000,  "vault_legendary_p": 0.05 },
-    "Burger King":     { "rob_sec": 8,  "loot": 2000,  "rare_key_p": 0.10, "vault_sec": 10, "vault_cash": 4000,  "vault_legendary_p": 0.05 },
+    "Burgerci":        { "rob_sec": 8,  "loot": 2000,  "rare_key_p": 0.10, "vault_sec": 10, "vault_cash": 4000,  "vault_legendary_p": 0.05 },
     "Merkez bankası":  { "rob_sec": 70, "loot": 120000, "requires": "legendary" },
     "Sanat galerisi":  { "rob_sec": 30, "loot": 60000,  "requires": "legendary" }
   }

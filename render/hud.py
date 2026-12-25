@@ -8,7 +8,6 @@ from typing import Callable
 import pygame
 
 from sim.agent import POLICE, THIEF, Agent
-from sim.events import EVENT_NAMES
 from sim.fmt import money
 from sim.inventory import LEGENDARY, RARE
 from sim.world import World

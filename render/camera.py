@@ -26,9 +26,6 @@ class Camera:
     def graph_to_img(self, x: float, y: float) -> tuple[float, float]:
         return x * self.k, (y - self.y_off) * self.k
 
-    def img_to_graph(self, ix: float, iy: float) -> tuple[float, float]:
-        return ix / self.k, iy / self.k + self.y_off
-
     def img_to_screen(self, ix: float, iy: float) -> tuple[float, float]:
         return (ix - self.ox) * self.zoom, (iy - self.oy) * self.zoom
 
@@ -37,9 +34,6 @@ class Camera:
 
     def g2s(self, x: float, y: float) -> tuple[float, float]:
         return self.img_to_screen(*self.graph_to_img(x, y))
-
-    def s2g(self, sx: float, sy: float) -> tuple[float, float]:
-        return self.img_to_graph(*self.screen_to_img(sx, sy))
 
     # --- kontrol --------------------------------------------------------
     def resize(self, w: int, h: int) -> None:

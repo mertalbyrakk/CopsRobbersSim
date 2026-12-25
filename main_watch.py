@@ -227,7 +227,7 @@ class WatchApp:
         self.map_view.draw_activity(m, self.cam, w)
         self.agents_view.draw(m, self.cam, w, self.selected_agent)
         if self.selected_venue is not None:
-            self.ui.draw_selection(m, w, None, self.selected_venue)
+            self.ui.draw_venue(m, w, self.selected_venue)
         clock = f"{int(w.time // 60):02d}:{int(w.time % 60):02d}"
         state = "DURAKLATILDI  " if self.paused else ""
         self.toolbar.build(L.top, self._toolbar_specs())

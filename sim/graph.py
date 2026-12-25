@@ -185,9 +185,6 @@ class CityGraph:
             self.set_bridge_closed(i, close)
         return close
 
-    def is_open(self, edge_id: int) -> bool:
-        return edge_id not in self.closed_edges
-
     # --- yardımcılar ----------------------------------------------------
     def pos(self, node_id: int) -> tuple[float, float]:
         n = self.nodes[node_id]

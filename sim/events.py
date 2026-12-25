@@ -15,14 +15,11 @@ import random
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from .agent import IDLE, OFF_DUTY, POLICE, THIEF
+from .agent import OFF_DUTY, POLICE, THIEF
 from .inventory import LEGENDARY, Key
 
 if TYPE_CHECKING:
     from .world import World
-
-EVENT_NAMES = {"bridge_closed": "Köprü kapandı", "shift_change": "Vardiya değişimi",
-               "legendary_drop": "Legendary key düştü"}
 
 
 @dataclass

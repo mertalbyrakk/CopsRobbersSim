@@ -3,7 +3,7 @@ import os
 
 import pytest
 
-from sim.agent import JAILED, OFF_DUTY, POLICE, THIEF
+from sim.agent import JAILED, OFF_DUTY, POLICE
 from sim.config import load_config
 from sim.inventory import LEGENDARY
 from sim.world import World

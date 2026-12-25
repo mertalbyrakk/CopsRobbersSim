@@ -1,7 +1,7 @@
 """Karakter durum etiketleri ve rekorlar (çizim tarafı; çekirdeği sadece okur)."""
 from __future__ import annotations
 
-from sim.agent import ACTING, DOWN, JAILED, MOVING, OFF_DUTY, OUT, POLICE, THIEF, WAITING, Agent
+from sim.agent import ACTING, DOWN, JAILED, MOVING, OFF_DUTY, OUT, POLICE, WAITING, Agent
 from sim.fmt import money
 from sim.world import World
 

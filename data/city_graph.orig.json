@@ -653,7 +653,7 @@
    "y": 735.0,
    "kind": "mekan",
    "ada": "sag",
-   "mekan": "Burger King"
+   "mekan": "Burgerci"
   },
   {
    "id": 89,
@@ -3684,7 +3684,7 @@
    ]
   },
   {
-   "ad": "Burger King",
+   "ad": "Burgerci",
    "tur": "soygun",
    "ada": "sag",
    "node": 88,

@@ -56,7 +56,6 @@
     "act_sell": [60, 230, 120],
     "act_legendary": [255, 40, 40],
     "alarm": [255, 40, 40],
-    "log_highlight": [255, 210, 40],
 
     "edge_road": [255, 255, 0],
     "edge_giris": [180, 180, 180],
@@ -92,15 +91,7 @@
   "card": {
     "_aciklama": "Seçili karakterin bilgi kartı. Eşya ikonları <items_dir>/silah_<level>.png, zirh_<level>.png, araba_<level>.png. Eşyası olmayan slot gri gölge + kesik çerçeve.",
     "items_dir": "assets/items",
-    "width": 430,
-    "icon_px": 72,
-    "slot_px": 72,
-    "title_size": 19,
-    "small_size": 13,
     "empty_alpha": 55,
-    "dim_text": [130, 145, 160],
-    "slot_bg": [18, 26, 44],
-    "slot_border": [90, 105, 125],
     "level_colors": { "1": [70, 190, 70], "2": [150, 60, 210], "3": [245, 200, 30] }
   },
 
@@ -117,8 +108,6 @@
     "bridge_2": "2",
     "bridge_3": "3",
     "toggle_labels": "l",
-    "toggle_log": "e",
-    "toggle_help": "h",
     "pause": "space",
     "reset_view": "r",
     "speed_up": "=",

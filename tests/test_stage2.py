@@ -1,5 +1,4 @@
 """2. aşama testleri: soygun, bekleme süreleri, anahtar, kasa, kombo, satış, çıkış."""
-import random
 
 import pytest
 

@@ -3,7 +3,7 @@ import os
 
 import pytest
 
-from sim.agent import POLICE, THIEF
+from sim.agent import THIEF
 from sim.config import load_config
 from sim.world import World
 
