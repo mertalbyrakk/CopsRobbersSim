@@ -1,141 +1,159 @@
-# Cops and Robbers AI Sim
+# Polis-Hırsız Simülasyonu
 
-A rule-based AI simulation in which thieves and police officers with different personalities face off in one city, built to test game balance.
+Farklı kişiliklerdeki hırsızlarla polislerin aynı şehirde karşı karşıya geldiği, oyun dengesini test etmek için yapılmış kural tabanlı bir yapay zeka simülasyonu.
 
-![Thieves and police chasing each other across the city](docs/media/gameplay.gif)
+![Şehirde birbirini kovalayan hırsızlar ve polisler](docs/media/gameplay.gif)
 
-![Full watch mode: map, character cards, ranking and event log](docs/media/overview.png)
+**İzleme ekranı:** harita, karakter kartları, sıralama ve olay günlüğü.
 
-| Character panel | Item info box |
+![İzleme ekranının tamamı](docs/media/overview.png)
+
+| Karakter paneli | Eşya bilgi kutusu |
 | --- | --- |
-| ![Character panel with stats, equipment and recent events](docs/media/character-panel.png) | ![Info box shown when hovering over an item](docs/media/item-tooltip.png) |
+| ![Seçili karakterin değerleri, eşyaları ve son olayları](docs/media/character-panel.png) | ![Eşyanın üstüne gelince açılan bilgi kutusu](docs/media/item-tooltip.png) |
 
-The question behind the project: **which strategy beats which, and is the game balanced?** Thieves rob venues, sell the loot and have to leave the map to bank the money. Everything they carry can be lost on the way, to the police or to another thief.
+Projenin sorusu şu: **hangi strateji hangisini yener, oyun dengede mi?** Hırsızlar mekan soyar, ganimeti satar ve parayı güvene almak için haritadan çıkmaya çalışır. Üstlerinde taşıdıkları her şeyi yolda polise ya da başka bir hırsıza kaptırabilirler.
 
-The in-game interface is in Turkish.
+## Nasıl çalışıyor
 
-## Features
+### Kişilikler
 
-- **A\* pathfinding** on a road graph with 105 nodes, 142 edges and bridges that can be closed during a match.
-- **Personality-driven utility AI.** Every few seconds a character scores all of its options and picks the best one. The same rules drive everyone; only the personality values differ.
-  - Thieves: *safe* (`Güvenli`), *aggressive* (`Agresif`), *ambusher* (`Pusucu`)
-  - Police: *chaser* (`Kovalayan`), *exit guard* (`Çıkış tutan`), *patrol* (`Devriye`)
-- **Limited information.** Characters see and hear within a range, never know what a rival is carrying, and infer it from behaviour. Police share sightings by radio.
-- **Key system.** Robberies can drop a rare key to a vault on the other side of the city; vaults can drop a legendary key to the bank or the art gallery.
-- **Combo selling.** The more robberies before a sale, the higher the bonus, and the more there is to lose.
-- **Ranged combat** with weapon range, ambush bonus, numerical advantage and health that carries over between fights.
-- **Levels and an item economy.** Three levels of weapons, armour and cars, bought with banked money.
-- **Simulation core independent of rendering.** It runs without a window and is deterministic: the same seed gives the same match.
-- **Headless batch matches** in parallel for balance testing, with confidence intervals, CSV files and an HTML report.
-- **Two-sided evolution.** A genetic algorithm tunes the personality values of thieves and police against each other. The best results are playable as `Evrimleşmiş` (thief) and `Evrim polisi` (police).
+Her karakter birkaç saniyede bir bütün seçeneklerine puan verir ve en iyisini yapar. Hırsızların hepsi aynı kurallarla karar verir, polislerin de. Aralarındaki fark yalnızca kişilik değerleridir.
 
-## Getting started
+| Taraf | Kişilik | Nasıl davranır |
+| --- | --- | --- |
+| Hırsız | Güvenli | Riskten kaçar, parasını sık sık güvene alır |
+| Hırsız | Agresif | Çok saldırır, öldürdüğünün ganimetini alır |
+| Hırsız | Pusucu | Sabırlıdır, gizlenip pusu kurar |
+| Hırsız | Evrimleşmiş | Evrimle öğrendi: cesur toplar, güçsüzken erken kaçar |
+| Polis | Kovalayan | Hırsızların peşinden koşmayı sever |
+| Polis | Çıkış tutan | Çıkışları tutmaya daha yatkındır |
+| Polis | Devriye | Kovalama ve çıkış tutma arasında dengelidir |
+| Polis | Evrim polisi | Evrimle öğrendi: dağılır, devriye gezer, hedefini bırakmaz |
 
-Developed and tested with Python 3.15 on Windows 11.
+### Oyunun kuralları
 
+- **Şehir:** 105 nokta ve 142 yoldan oluşan bir ağdır. Karakterler yolunu A\* ile bulur, maç sırasında köprüler kapanabilir.
+- **Sınırlı bilgi:** Karakterler yalnızca belli bir uzaklığı görür ve duyar. Rakibin ne taşıdığını bilmezler, davranışından tahmin ederler. Polisler gördüklerini telsizle paylaşır.
+- **Anahtarlar:** Soygundan nadiren şehrin öbür ucundaki bir kasanın anahtarı çıkar. Kasadan da banka ya da sanat galerisinin efsanevi anahtarı ("legendary key") çıkabilir.
+- **Kombo satış:** Satıştan önce ne kadar çok soygun yapılırsa bonus o kadar büyür, kaybedilecek ganimet de.
+- **Çatışma:** Silah menzili, pusu bonusu ve sayı üstünlüğü sonucu etkiler. Kaybedilen can bir sonraki çatışmaya taşınır.
+- **Seviyeler ve eşyalar:** Güvene alınan parayla üç seviye silah, zırh ve araba alınır.
+
+### İki taraflı evrim
+
+Genetik algoritma, hırsızların ve polislerin kişilik değerlerini birbirine karşı oynatarak geliştirir. Bulunan en iyi sonuçlar oyunda `Evrimleşmiş` hırsız ve `Evrim polisi` olarak seçilebilir.
+
+## Sonuçlar
+
+**Koşullar:** her polis kadrosu 100 maç oynadı, seed 1-100, maç başına 30 simülasyon dakikası. Karşılarında hep aynı hırsızlar vardı: 3 Güvenli, 3 Agresif, 2 Pusucu. Para sütunları, hırsız başına güvene alınan paranın ortalaması ve %95 güven aralığıdır.
+
+| Polis kadrosu | Güvenli | Agresif | Pusucu | Maç başına tutuklama |
+| --- | --- | --- | --- | --- |
+| 2 Kovalayan, 2 Çıkış tutan, 1 Devriye | 199 bin $ ± 10 bin | 121 bin $ ± 14 bin | 173 bin $ ± 18 bin | 68 |
+| 3 Kovalayan, 2 Çıkış tutan | 189 bin $ ± 10 bin | 121 bin $ ± 11 bin | 174 bin $ ± 20 bin | 69 |
+| 5 Kovalayan | 195 bin $ ± 10 bin | 110 bin $ ± 12 bin | 163 bin $ ± 19 bin | 69 |
+| **5 Evrim polisi (varsayılan)** | 127 bin $ ± 8 bin | 63 bin $ ± 8 bin | 93 bin $ ± 14 bin | 98 |
+
+- Elle yazılmış polis tiplerinin karışımı, hırsızların kazancını pek değiştirmiyor.
+- Evrim polisleri, ilk satırdaki karışık kadroya göre hırsızların toplam kazancını yaklaşık %42 düşürüyor. Ucuz hedeflerin peşinden koşmak yerine dağılmayı, planına bağlı kalmayı ve devriye gezmeyi öğrendiler.
+- **Oyun henüz dengede değil:** Agresif kişilik dört polis kadrosuna karşı da son sırada.
+
+Aynı testi yeniden koşturmak için:
+
+```powershell
+.venv\Scripts\python.exe main_balance.py --sweep polis --runs 100
 ```
+
+## Kurulum
+
+Python 3.15 ile, Windows 11'de denendi. Başka sistemlerde denenmedi.
+
+```powershell
 git clone https://github.com/mertalbyrakk/CopsRobbersSim.git
 cd CopsRobbersSim
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe main_watch.py
 ```
 
-On macOS or Linux, use `.venv/bin/python` instead of `.venv\Scripts\python` (not tested there yet).
+Önce kadro ekranı açılır. Her kişilikten kaç karakter oynayacağını seçip **Başlat**'a bas. Bu ekranı atlamak için kadroyu komutla da verebilirsin:
 
-### Watch mode
-
-```
-.venv\Scripts\python main_watch.py
+```powershell
+.venv\Scripts\python.exe main_watch.py --thieves Güvenli=2 Agresif=2 Pusucu=2 --police Kovalayan=3 --seed 7
 ```
 
-A setup screen opens first: choose how many characters of each personality will play, then press **Başlat** (Start). To skip it, pass the roster directly:
+Testleri çalıştırmak için:
 
-```
-.venv\Scripts\python main_watch.py --thieves Güvenli=2 Agresif=2 Pusucu=2 --police Kovalayan=3 --seed 7
+```powershell
+.venv\Scripts\python.exe -m pytest -q
 ```
 
-| Input | Action |
+## Kontroller
+
+| Tuş | Ne yapar |
 | --- | --- |
-| Left click | Select a character or venue |
-| Drag / mouse wheel | Pan / zoom the map |
-| Hover over an item | Show the item info box |
-| `Space` | Pause |
-| `+` / `-` | Change speed (0.25x to 8x) |
-| `Tab` | Switch the cards between thieves and police |
-| `R` | Reset the view |
-| `L` / `G` | Toggle venue names / the road graph |
-| `1` `2` `3` / `B` | Open or close one bridge / all bridges |
-| `F1` `F2` `F3` | Trigger an event: bridge closed, police shift change, legendary key drop |
-| `F11` | Full screen |
-| `Esc` | Clear the selection, or quit if nothing is selected |
+| Sol tık | Karakter ya da mekan seç |
+| Sürükle | Haritayı kaydır |
+| Tekerlek | Yakınlaş / uzaklaş |
+| Fareyi eşyanın üstüne getir | Eşyanın bilgi kutusunu aç |
+| Boşluk | Duraklat / devam et |
+| `+` / `-` | Hızı değiştir (0,25x - 8x) |
+| Tab | Kartlarda hırsızlar / polisler |
+| R | Görünümü sıfırla |
+| L | Mekan isimlerini aç / kapat |
+| G | Yol ağını göster / gizle |
+| 1, 2, 3 | Tek bir köprüyü aç / kapat |
+| B | Bütün köprüleri aç / kapat |
+| F1 | Olay: köprü kapanır |
+| F2 | Olay: polis vardiya değişimi |
+| F3 | Olay: efsanevi anahtar düşer |
+| F11 | Tam ekran / pencere |
+| Esc | Seçimi kaldır, seçim yoksa çık |
 
-### Headless mode
+## Çizimsiz mod
 
-```
-.venv\Scripts\python main_headless.py --seconds 600 --seed 42      # one match, about a second
-.venv\Scripts\python main_headless.py --runs 20                    # averages over 20 matches
-.venv\Scripts\python main_balance.py --sweep polis --runs 100      # balance test, report in reports/
-.venv\Scripts\python main_evolve.py --generations 20               # evolve both sides
-.venv\Scripts\python -m pytest -q                                  # tests
-```
+Simülasyon pencere açmadan da çalışır. Aynı seed aynı maçı verir.
 
-## Architecture
+| Komut | Ne yapar |
+| --- | --- |
+| `main_headless.py --seconds 600 --seed 42` | Tek maç oynatır, sonucu yazar |
+| `main_headless.py --runs 20` | 20 maçın ortalamasını verir |
+| `main_balance.py --sweep polis --runs 100` | Kadroları paralel dener; `reports/` içine tablo ve HTML rapor yazar |
+| `main_evolve.py --generations 20` | Hırsızları ve polisleri birlikte evrimleştirir |
 
-```
-sim/       simulation core: world, pathfinding, AI, combat, economy, events (never imports pygame)
-render/    drawing and interface: reads the world, never changes the rules
-config/    every number in the game, as JSON
-data/      road graph of the city
-assets/    map background, character and item icons
-tools/     road graph validation, HTML balance report
-tests/     pytest suite
-docs/      design document
-main_*.py  entry points: watch, headless, balance, evolve
+Komutların başına `.venv\Scripts\python.exe` ekle:
+
+```powershell
+.venv\Scripts\python.exe main_headless.py --seconds 600 --seed 42
 ```
 
-- **Core and rendering are separate.** `World.tick(dt)` advances the match in fixed steps. The watch mode draws its state and the headless modes call the same code without a window. A test makes sure `sim/` does not import pygame.
-- **Controllers decide, the world enforces the rules.** Thief and police AI only choose actions; movement, robbery and combat rules live in one place.
-- **Balance lives in `config/`.** `personalities.json` holds personalities and default rosters, `ai_thief.json` and `ai_police.json` the decision weights, `venues.json`, `economy.json` and `combat.json` the game values, `balance.json` and `evolve.json` the experiments.
+## Proje yapısı
 
-## Balance test results
+```text
+main_watch.py      pencereli izleme modu
+main_headless.py   çizimsiz maç
+main_balance.py    denge testi
+main_evolve.py     iki taraflı evrim
+sim/               simülasyon: dünya, yol bulma, yapay zeka, çatışma, ekonomi, olaylar
+render/            çizim ve arayüz, kuralları değiştirmez
+config/            oyundaki bütün ayarlar (JSON)
+data/              şehrin yol ağı
+assets/            harita zemini, karakter ve eşya ikonları
+tools/             yol ağı denetimi ve HTML rapor
+tests/             pytest testleri
+docs/tasarim.md    tasarım dokümanı
+```
 
-Each roster played 100 matches of 30 simulated minutes on the same seeds (1 to 100), with 3 safe, 3 aggressive and 2 ambusher thieves. Values are the mean money banked per thief, with 95% confidence intervals.
+- **Simülasyon çizimden ayrıdır.** İzleme modu da çizimsiz modlar da aynı kodu çalıştırır. `sim/` klasörünün pygame kullanmadığını bir test denetler.
+- **Kararı yapay zeka verir, kuralı dünya uygular.** Hırsız ve polis yalnızca ne yapacağını seçer. Hareket, soygun ve çatışma kuralları ortaktır.
 
-| Police roster | Safe | Aggressive | Ambusher | Arrests per match |
-| --- | --- | --- | --- | --- |
-| 2 chasers, 2 exit guards, 1 patrol | $199k ± 10k | $121k ± 14k | $173k ± 18k | 68 |
-| 3 chasers, 2 exit guards | $189k ± 10k | $121k ± 11k | $174k ± 20k | 69 |
-| 5 chasers | $195k ± 10k | $110k ± 12k | $163k ± 19k | 69 |
-| **5 evolved officers (default)** | $127k ± 8k | $63k ± 8k | $93k ± 14k | 98 |
+Kuralların ve sayıların tamamı: [docs/tasarim.md](docs/tasarim.md)
 
-- The mix of handmade police types makes little measurable difference to what thieves earn.
-- The evolved team cuts the thieves' total income by about 42% compared with the mixed roster. It learned to spread out, stick to a plan and patrol instead of chasing cheap targets.
-- The game is not balanced yet: the aggressive personality comes last against every police roster.
+## İlham
 
-Reproduce it with `main_balance.py --sweep polis --runs 100`.
+ROB RUN oyunundan ilham alındı. Bu depoda o oyunun hiçbir görseli, logosu ya da dosyası yok; harita, çizimler ve ikonlar özgündür. Proje bağımsızdır, oyunla ya da geliştiricileriyle bağlantısı yoktur.
 
-## Design document
+## Lisans
 
-Rules, numbers and design decisions are described in [docs/tasarim.md](docs/tasarim.md) (in Turkish).
-
-## Built with
-
-Python and [pygame-ce](https://pyga.me/). Tests use pytest.
-
-## Credits
-
-Inspired by the game ROB RUN. All art, map and assets in this repository are original.
-
-No image, screenshot, logo or other asset from ROB RUN is used. This is an independent project and is not affiliated with the game or its developers.
-
-## License
-
-The code is released under the [MIT License](LICENSE).
-
-## Türkçe özet
-
-Farklı kişiliklere sahip hırsızlar ve polislerin bir şehirde karşı karşıya geldiği, oyun dengesini test eden kural tabanlı bir yapay zeka simülasyonu. Hırsızlar mekan soyar, ganimeti satar ve parayı güvene almak için haritadan çıkmaya çalışır; polisler onları kovalar, çıkışları tutar ve devriye gezer.
-
-Simülasyon pencerede canlı izlenebilir ya da çizimsiz olarak yüzlerce kez oynatılıp ölçülebilir. Kurulumdan sonra izlemek için `main_watch.py`, tek bir çizimsiz maç için `main_headless.py`, denge testi için `main_balance.py` çalıştırılır. Kuralların tamamı [tasarım dokümanında](docs/tasarim.md).
-
-ROB RUN oyunundan ilham alınmıştır; oyunun hiçbir görseli kullanılmamıştır.
+[MIT](LICENSE) © 2026 Mert Albayrak

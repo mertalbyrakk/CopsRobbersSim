@@ -1,22 +1,22 @@
-# Python
+# Python'un ürettikleri ve sanal ortam
 .venv/
 venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 
-# Editors
+# Editörler
 .vscode/
 .idea/
 
-# Simulation output (balance sweeps, evolution runs, logs)
+# Simülasyon çıktıları (denge testi, evrim, günlükler)
 reports/
 results/
 logs/
 *.log
 
-# Secrets
+# Gizli ayarlar
 .env
 
-# Local working notes
+# Yerel çalışma notları
 docs/DEVAM.md
